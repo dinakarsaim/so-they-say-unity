@@ -2,6 +2,14 @@
 
 Versions continue from the Godot prototype (0.1–0.6, in `dinakarsaim/so-they-say`).
 
+## 0.7.2 (2026-12-16): design review
+- Player-appeal review of the design (`docs/REVIEW-2026-12-16.md`); all eight
+  recommendations accepted. Design doc v1.4: lies come true literally, payoffs every
+  few seconds/minutes/dawn, predictable villagers, a comic lie library, Pip's doodles as
+  the interface and the magic, getting caught starts a rumour about Pip, 4–5 targets with
+  Crump as the finale, controller first.
+- New rules in CLAUDE.md: judge everything by player appeal; our own game, not a copy.
+
 ## 0.7.1 (2026-12-16): handoff docs
 - `CLAUDE.md` plus `docs/` (STATUS, DESIGN, DECISIONS, ARCHITECTURE) so a new session can
   pick up the work from the repo alone.

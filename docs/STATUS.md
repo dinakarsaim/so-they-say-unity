@@ -19,52 +19,48 @@ Keep this file current: it's how a new session knows where to start.
   camera and Crump's reactions are untested until the user plays it.
 - **No gameplay systems yet.** The gossip simulation exists only in the Godot repo.
 
-## Roadmap (agreed order: game first, art later)
-Content is the hardest thing to change later, then mechanics; most of the art is easy to
-swap. So: prove the game is fun in blockout, then write content, then art.
+## Roadmap (agreed order: game first, art later, marketing early)
+The design was reviewed for player appeal and updated to v1.4 (docs/DESIGN.md;
+reasoning in docs/REVIEW-2026-12-16.md). Key points: lies come true literally at dawn;
+payoffs every few seconds, minutes and dawn; predictable villagers; Pip's doodles as the
+interface and the magic; our own game, not a copy.
 
 1. **Lock the measurements** (next). A short `docs/METRICS.md`:
    - sizes: Pip vs villagers, door and window heights, hedges, carts;
    - camera distance and height;
    - sight and hearing ranges.
 
-   Level layout, hiding and eavesdropping all depend on these; changing them later is
-   costly.
-2. **Port the gossip rules to C#** from `~/Documents/SoTheySay-history/scripts/sim/`
-   (`BeliefRules`, `TwistRules`, `Reasons`, `Routine`, `VillageSim`, `Balance`, `Content`,
-   model classes). Port the tests too (`tests/`, 92 GDScript tests including the strategy
-   and balance tests), as Unity edit-mode tests. Pure C#, no scene code.
-3. **Core loop in blockout with 3 villagers:**
-   - talk, eavesdrop on two villagers, find a clue, unlock a lie;
-   - whisper it, watch it spread through the ported rules;
-   - dawn: it comes true and the world visibly changes.
+   Level layout, hiding and eavesdropping all depend on these.
+2. **Gossip rules in C#, reworked** from `~/Documents/SoTheySay-history/scripts/sim/`
+   to DESIGN.md section 6:
+   - predictable (no dice deciding outcomes; twists always happen, in a known way);
+   - a lie can land within one day if Pip does the work;
+   - dawn makes 60%+ beliefs literally true and keeps them;
+   - the rumour about Pip when caught.
 
-   **Then playtest: is it fun?**
-4. **Content formats as data:** dialogue, conversations, clues, rumours, routines. Design
-   these before writing much content.
-5. **The slice's content:** 5 villagers (Nana, Crump, Juno, Hollis, Wren) and the Crump
-   objective, plus evidence, getting caught and the notebook.
-6. **Art, in parallel and without pressure:**
-   - the user learns Blender;
-   - early on, take **one** Pip model all the way through (model → rig on the Universal
-     Animation Library skeleton → animations → face) to prove the pipeline;
-   - then the final characters and world.
-
-The one reason to bring art forward is a Steam page (screenshots for wishlists), and that
-can wait until the core loop works.
+   Port the strategy and balance tests as Unity edit-mode tests and add new ones (a lie can
+   come true on day one; one lazy whisper can't). Pure C#, no scene code.
+3. **Core loop in blockout with 3 villagers:** eavesdrop, find a clue, unlock a lie,
+   whisper, see its doodle spread, dawn, one full transformation. **Playtest for fun**, and
+   post the transformation as a hook-test clip.
+4. **Content formats as data:** conversations, clues, lies and their transformations,
+   routines, people's rules. Then the slice's content: 5 villagers, Crump's scheme, evidence,
+   getting caught, the doodle notebook.
+5. **Slice art pass:** Blender Pip and Crump on the shared skeleton, transformations.
+   Then the **Steam page and trailer**. The user learns Blender in parallel before this.
+6. The rest of the game: 4–5 targets, Crump as the finale.
 
 ## Next step
 Write `docs/METRICS.md` with the measurements above, using the current scene's numbers
 as a starting point:
 - Pip is about 1.2 m tall to the tip of the hood (1.08 m collider); Crump about 2.2 m with his hat;
 - doors are about 2 m; hedges 0.85–0.95 m;
-- the camera sits 4.2 m behind Pip, with its focus 0.85 m above him;
+- the camera sits 4.2 m behind Pip, with its focus 0.85 m above Pip;
 - Godot's sight cone was 130°, 7 m (4 m when sneaking); hearing was 2.4 m (0.9 m sneaking).
 
-Agree the numbers with the user, then start the C# port.
+Agree the numbers with the user, then rework and port the gossip rules (step 2).
 
 ## Open questions (for the user)
-1. How long is a full game: one village with 3–4 targets, or several villages?
-2. Does Nana know what Pip is up to?
-3. Keyboard and mouse first, or controller support from the start?
-4. Should eavesdropping have a small minigame, or just positioning?
+See DESIGN.md section 13: how much Nana knows; the targets before Crump; eavesdropping
+minigame or positioning; what happens if the rumour about Pip comes true; co-op later;
+whether the name is searchable enough.

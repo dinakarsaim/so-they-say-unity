@@ -4,6 +4,41 @@ Newest first. Each entry: what was decided, and why. Reopen one only with a new 
 
 ## 2026-12-16
 
+**Design review accepted (all eight recommendations), on one condition: our own game,
+not a copy.** Full reasoning in [REVIEW-2026-12-16.md](REVIEW-2026-12-16.md); the design
+is updated to v1.4. Reference games teach lessons; we never lift their features. Each
+problem is solved through our own mechanic, belief that becomes reality. Where the review
+borrowed a solution, it was reworked:
+1. **Lies come true literally.** Dawn rewrites the world (magical realism, played for
+   comedy). What comes true stays, so the village accumulates Pip's lies.
+   *Why:* the hook only sells if the player sees it; the transformation is the trailer shot.
+2. **Payoffs at three speeds** (seconds, minutes, dawn); the first lie comes true at the end
+   of day one, about 12–15 minutes in; never more than ~30 s of waiting.
+   *Why:* a 20–50-minute wait for the first payoff loses players and streamers.
+3. **Predictable villagers, no dice.** Personalities are learnable rules; twists always
+   happen in a known way and become tools; backfires come from knowable facts.
+   *Why:* planning for 20 minutes then losing to a coin flip feels unfair.
+4. **Comic lie library.** Absurd, physical, harmless lies (ghosts, fairy gold, cursed hats);
+   no crime, illness or cruelty. "Thief" and "gravely ill" are dropped.
+   *Why:* tone ("cosy and cheeky") and better transformations.
+5. **Wordless core loop built on Pip's doodles.** The same doodle is the notebook entry, the
+   icon that hops between villagers as the rumour spreads, and what appears in the world
+   when it comes true. Gibberish voices.
+   *Why:* less writing, cheap translation, a visual signature that's ours.
+6. **Full game: one village, 4–5 targets,** each with a **Scheme** page (our version of a
+   goal list), Crump as the finale, 3–5 hours, collectible transformations after the credits.
+7. **Getting caught starts a rumour about Pip** that spreads by the same gossip rules;
+   believers won't take Pip's whispers until it's countered or fades. Never game over.
+   *Why:* the review suggested a comic chase, which is another game's signature; turning
+   the player's own weapon against them is unique to ours.
+8. **Controller first**, keyboard and mouse fully supported; Nintendo Switch a later target.
+
+**Marketing starts early.** Post a clip of the first transformation as a hook test; put up
+the Steam page right after the slice art pass, to collect wishlists for months.
+
+**The bar: a commercial game players want.** Every feature is judged by player appeal;
+critique openly and propose alternatives (recorded in CLAUDE.md).
+
 **Game first, art later.** Build and playtest the core loop in blockout before content,
 and content before final art.
 *Why:* content is the hardest to change later, because it's written against the rules;
@@ -81,3 +116,5 @@ These come from the Godot design doc (v1.0–v1.2) and CHANGELOG (v0.1–v0.6) i
 - **Pip's look:** yellow hooded raincoat, teal boots, satchel of "evidence", red notebook,
   freckles, a plaster, gap-toothed grin.
 - **Tone:** cosy and cheeky; lies coming true are comic, not cruel.
+- *Superseded by the review:* the prototype's random twists (15% chance) and its "story
+  needs 2–4 days" pace. The "thief" and "gravely ill" claims are dropped.

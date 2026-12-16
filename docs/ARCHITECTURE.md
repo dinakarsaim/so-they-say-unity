@@ -74,7 +74,10 @@ characters are built **facing +Z**. Pieces get simple box or capsule colliders.
 - C# style: `PascalCase` types and methods, `camelCase` fields and locals, 4-space indent.
 
 ## Porting the Godot prototype
-Source: `~/Documents/SoTheySay-history` (GDScript, Godot 4.8). Read its
+Source: `~/Documents/SoTheySay-history` (GDScript, Godot 4.8). **Port the ideas, not the
+numbers:** design v1.4 makes the rules predictable (no random twists or sharing), faster
+(a lie can land in one day) and literal (dawn makes beliefs real and keeps them); see
+DESIGN.md section 6. Read its
 `docs/ARCHITECTURE.md` for how a rumour moves through the code.
 
 | Godot | Unity target | Notes |

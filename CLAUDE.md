@@ -15,6 +15,22 @@ what to do next. Then read only what the task needs:
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions already made and why. Don't reopen them without a reason |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code layout, conventions, how the generated scene works, the Godot porting map |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [docs/REVIEW-2026-12-16.md](docs/REVIEW-2026-12-16.md) | Player-appeal review behind design v1.4: problems, alternatives, reasoning |
+
+## The bar: a commercial game players want
+The user is betting on this game to make money; it is not a hobby project. **Every
+feature, change and piece of content is judged by whether players would want it**: does
+it pull them in, make them laugh, make them want one more day, make a clip worth sharing?
+- Before adding anything, ask: what does the player see, feel or get from this, and how
+  fast?
+- Critique honestly. If something in the design or a request would hurt player appeal,
+  say so and propose a better alternative, rather than quietly building it.
+- Prefer what sells and what's cheap to make well over what's clever under the hood.
+- **Our own game, not a copy.** Successful games (Goose, Little Kitty, Peak, Hitman…) are
+  references for lessons, never templates. Don't lift their features; solve the same
+  problem through our own mechanic, belief that becomes reality (Pip's doodles, the
+  village gossiping about Pip, lies that stay true). If an idea would fit any mischief
+  game unchanged, find the version only So They Say could have.
 
 ## Keeping this handoff working
 Context runs out; these files are the memory. **Before ending a chunk of work** (and
