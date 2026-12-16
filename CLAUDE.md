@@ -61,7 +61,7 @@ before context gets tight):
   (`scripts/sim/`, about 1,600 lines of GDScript, 92 tests) to port to C#. Read it, don't
   build on it. `~/Documents/SoTheySay` is an older unpacked copy of it; ignore it.
 - **Tools installed:** Unity Hub, Blender 5.3.1 (`/Applications/Blender.app`), Git LFS 3.7.
-  No .NET SDK; Unity compiles everything.
+  No system .NET SDK; Unity bundles one (see "Compile check without Unity" below).
 
 ## Commands
 The editor binary:
@@ -94,6 +94,18 @@ The editor binary:
   `-testPlatform PlayMode`. They load `Slice`, play a day at speed, drive the keyboard, and
   save `Captures/Slice/play_*.png`: **look at them**. `[SliceTest]` lines in the log show how
   far the rumour got.
+
+- **Batch runs while the user's editor is open:** Unity won't open a project twice, so clone it
+  into the scratchpad (APFS clone, near-instant, no extra disk): `cp -cR` the `Assets`,
+  `Packages`, `ProjectSettings` and `Library` folders. Run the build or tests with
+  `-projectPath <clone>`, and drop `-nographics` when capturing stills. Copy the builder's output
+  back: `GeneratedSlice/`, `Scenes/Slice.unity`, and the `.meta` of any new script, so scene
+  references keep their GUIDs. Captures go too.
+- **Compile check without Unity:** a scratch `.csproj` (net10.0) can compile
+  `Assets/SoTheySay/Scripts/**/*.cs` against `Unity.app/Contents/Resources/Scripting/Managed/UnityEngine/*.dll`
+  and `Library/ScriptAssemblies/Unity.*.dll`, using Unity's bundled
+  `Contents/Resources/Scripting/DotNetSdk/dotnet`. It takes seconds and catches errors before a
+  batch run.
 
 ## Gotchas found so far
 - The first `Camera.Render()` in batch mode can show scrambled material colours; render a

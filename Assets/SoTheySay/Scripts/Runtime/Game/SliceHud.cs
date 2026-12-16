@@ -5,9 +5,11 @@ using UnityEngine;
 namespace SoTheySay.Game
 {
     /// <summary>
-    /// The blockout HUD, drawn with IMGUI: the time of day, Pip's notebook of unlocked lies,
-    /// the interact prompt, the whisper / plant menu, pop-up toasts, the night fade and the dawn
-    /// cards. Wordless apart from button glyphs. To be replaced by the real UI in the art pass.
+    /// The blockout HUD, drawn with IMGUI: the time of day, Crump's reasons to stay, Pip's
+    /// notebook of unlocked lies, the interact prompt, the whisper / plant menu, pop-up toasts,
+    /// first-time captions, the night fade and the dawn cards. Mostly wordless: a lie carries a
+    /// word label until it has been used twice, and each new thing gets one line in Pip's voice
+    /// the first time (docs/MAP-SLICE.md section 10). To be replaced by the real UI in the art pass.
     /// </summary>
     public class SliceHud : MonoBehaviour
     {
@@ -16,23 +18,63 @@ namespace SoTheySay.Game
 
         struct ToastItem { public string icon, key; public float born; }
         readonly List<ToastItem> toasts = new();
-        GUIStyle glyph, big;
+        readonly Queue<string> captions = new();
+        string caption;
+        float captionBorn;
+        GUIStyle glyph, big, words, handwriting;
+
+        /// <summary>What Pip thinks the first time each thing turns up.</summary>
+        public static readonly Dictionary<string, string> CaptionText = new()
+        {
+            ["start"] = "Crump wants Nana's bakery. Not if I can help it!",
+            ["listen"] = "If I hide close by, I can hear what they say...",
+            ["eye"] = "If I watch Crump for a bit, I might learn something.",
+            ["pickup"] = "Ooh, that could be useful.",
+            ["whisper"] = "I could tell them something... if I knew anything juicy.",
+            ["plant"] = "I could pin a poster up here... when nobody's looking.",
+            ["private"] = "Crump's garden! Mustn't let him see me.",
+            ["goal"] = "Crump stays for his rent, his posh name and his manor. Spoil two, and he's gone!",
+            ["caught"] = "Oops. Nana's going to hear about this...",
+            ["shoo"] = "Yikes! Better find another way in.",
+        };
+
+        /// <summary>The word under a lie's doodle, until Pip has used it twice.</summary>
+        public static readonly Dictionary<string, string> ClaimWords = new()
+        {
+            ["haunted"] = "HAUNTED", ["sinking"] = "SINKING", ["blessed"] = "BLESSED", ["cursed"] = "CURSED",
+            ["hat_cursed"] = "CURSED HAT", ["moustache_wig"] = "FAKE MOUSTACHE", ["fairy_gold"] = "FAIRY GOLD",
+            ["lucky"] = "LUCKY", ["in_love"] = "IN LOVE", ["fibber"] = "FIBBER",
+        };
         Texture2D white;
 
         void OnEnable()
         {
-            if (director != null) director.Toast += OnToast;
+            if (director != null)
+            {
+                director.Toast += OnToast;
+                director.Caption += OnCaption;
+            }
         }
 
         void OnDisable()
         {
-            if (director != null) director.Toast -= OnToast;
+            if (director != null)
+            {
+                director.Toast -= OnToast;
+                director.Caption -= OnCaption;
+            }
+        }
+
+        void OnCaption(string id)
+        {
+            if (CaptionText.ContainsKey(id)) captions.Enqueue(id);
         }
 
         void OnToast(string icon, string key)
         {
             toasts.Add(new ToastItem { icon = icon, key = key, born = Time.unscaledTime });
             if (toasts.Count > 3) toasts.RemoveAt(0);
+            if ((icon == "caught" || icon == "shoo") && director != null) director.FirstTime(icon);
         }
 
         DoodleLibrary D => director != null ? director.doodles : null;
@@ -44,17 +86,23 @@ namespace SoTheySay.Game
             if (white == null) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
             glyph ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             big ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            words ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
+            handwriting ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic, wordWrap = true };
             glyph.fontSize = Mathf.RoundToInt(20 * s);
             big.fontSize = Mathf.RoundToInt(44 * s);
+            words.fontSize = Mathf.RoundToInt(13 * s);
+            handwriting.fontSize = Mathf.RoundToInt(24 * s);
 
             if (!director.InDawn)
             {
                 DrawClock(s);
+                DrawReasons(s);
                 DrawNotebook(s);
                 DrawPrompt(s);
                 DrawMenu(s);
             }
             DrawToasts(s);
+            DrawCaption(s);
             DrawDawn(s);
         }
 
@@ -82,9 +130,73 @@ namespace SoTheySay.Game
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 var (p, b) = director.Pictures(list[i]);
-                Card(new Rect(x, 20 * s, size, size), p, b, director.Sim.IsTrue(list[i]) ? 0.45f : 1f);
+                var r = new Rect(x, 20 * s, size, size);
+                Card(r, p, b, director.Sim.IsTrue(list[i]) ? 0.45f : 1f);
+                Label(r, list[i], s);
                 x -= size + gap;
             }
+        }
+
+        /// <summary>Crump's three reasons to stay (coins, top hat, house), each with the lies that
+        /// break it underneath: found ones in full, the rest as grey shapes. A tick when broken.</summary>
+        void DrawReasons(float s)
+        {
+            if (!director.GoalKnown || !director.Sim.Village.Reasons.TryGetValue("crump", out var defs)) return;
+            var states = director.Sim.ReasonsOf("crump");
+            float size = 62 * s, small = 30 * s, gap = 22 * s;
+            float x = 24 * s, y = 132 * s;
+            Fill(new Rect(x - 10 * s, y - 10 * s, defs.Count * (size + gap) - gap + 20 * s, size + small + 34 * s), new Color(1f, 0.97f, 0.9f, 0.8f));
+            for (int i = 0; i < defs.Count; i++)
+            {
+                var r = new Rect(x + i * (size + gap), y, size, size);
+                bool broken = states.Exists(st => st.Id == defs[i].Id && st.Broken);
+                Tex(r, D.Icon("reason_" + defs[i].Id), broken ? 0.4f : 1f);
+                if (broken) Tex(new Rect(r.xMax - 30 * s, r.y - 6 * s, 36 * s, 36 * s), D.Icon("already"));
+                var keys = defs[i].BrokenBy;
+                float sx = r.center.x - (keys.Length * (small + 3 * s)) / 2f;
+                for (int k = 0; k < keys.Length; k++)
+                {
+                    var (p, b) = director.Pictures(keys[k]);
+                    bool found = director.Unlocked.Contains(keys[k]) || director.Sim.IsTrue(keys[k]);
+                    Card(new Rect(sx + k * (small + 3 * s), r.yMax + 6 * s, small, small), p, null, found ? 1f : 0.18f);
+                }
+            }
+        }
+
+        /// <summary>The lie's name in words under its card, until it's been used twice.</summary>
+        void Label(Rect card, string key, float s)
+        {
+            director.Uses.TryGetValue(key, out int used);
+            if (used >= 2) return;
+            string claim = key.Substring(key.IndexOf(':') + 1);
+            if (!ClaimWords.TryGetValue(claim, out string w)) return;
+            var r = new Rect(card.x - 20 * s, card.yMax + 1 * s, card.width + 40 * s, 18 * s);
+            Fill(new Rect(r.center.x - w.Length * 4.4f * s - 4 * s, r.y, w.Length * 8.8f * s + 8 * s, r.height), new Color(0.23f, 0.16f, 0.13f, 0.75f));
+            Color c = GUI.contentColor;
+            GUI.contentColor = Color.white;
+            GUI.Label(r, w, words);
+            GUI.contentColor = c;
+        }
+
+        void DrawCaption(float s)
+        {
+            if (caption == null && captions.Count > 0)
+            {
+                caption = captions.Dequeue();
+                captionBorn = Time.unscaledTime;
+            }
+            if (caption == null) return;
+            float age = Time.unscaledTime - captionBorn;
+            const float life = 4.5f;
+            if (age > life) { caption = null; return; }
+            float a = Mathf.Clamp01(Mathf.Min(age * 4f, (life - age) * 2f));
+            var r = new Rect(Screen.width / 2f - 360 * s, Screen.height - 190 * s, 720 * s, 64 * s);
+            Fill(r, new Color(0.99f, 0.96f, 0.88f, 0.92f * a));
+            Tex(new Rect(r.x + 10 * s, r.y + 8 * s, 48 * s, 48 * s), D.Subject("pip"), a);
+            Color c = GUI.contentColor;
+            GUI.contentColor = new Color(0.23f, 0.16f, 0.13f, a);
+            GUI.Label(new Rect(r.x + 64 * s, r.y, r.width - 74 * s, r.height), CaptionText[caption], handwriting);
+            GUI.contentColor = c;
         }
 
         void DrawPrompt(float s)
@@ -117,6 +229,7 @@ namespace SoTheySay.Game
                 if (sel) Fill(Pad(r, 7 * s), new Color(1f, 0.85f, 0.3f));
                 var (p, b) = director.Pictures(list[i]);
                 Card(r, p, b, director.Sim.IsTrue(list[i]) ? 0.45f : 1f);
+                Label(r, list[i], s);
             }
             bool pad = PipInput.UsingGamepad;
             var hint = new Rect(x, y + size + 12 * s, total, 30 * s);

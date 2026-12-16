@@ -105,7 +105,7 @@ namespace SoTheySay.Slice.Tests
             Assert.Contains("manor:haunted", d.Unlocked);
             Assert.IsFalse(sheet.item.activeSelf, "the sheet is picked up");
 
-            // Whisper it to Juno (the gossip, at the tea stall) and Wren (the pious one, at the shrine).
+            // Whisper it to Juno (the gossip, at the bakery door) and Wren (the pious one, sweeping the shrine steps).
             var juno = d.Agent("juno");
             PutPipNear(juno);
             Assert.AreEqual(WhisperResult.Ok, pip.DoWhisper(juno, "manor:haunted"));
@@ -116,19 +116,20 @@ namespace SoTheySay.Slice.Tests
             Assert.AreEqual(WhisperResult.Ok, pip.DoWhisper(wren, "manor:haunted"));
             yield return new WaitForSeconds(1f);
 
-            // Pin a poster to the noticeboard.
-            var board = d.Spot("noticeboard");
+            // Pin a poster to the green's board while the green is empty (morning).
+            var board = d.Spot("green_board");
             d.PlantEvidence(board, "manor:haunted");
             Assert.IsNotNull(board.Poster);
 
-            // Midday: villagers walk to the tea stall and the well and chat.
+            // Midday: villagers walk to the tea garden and the well and chat; Pip now knows the goal.
             yield return Until(() => d.Block == 1, d.dayLength);
+            Assert.IsTrue(d.GoalKnown, "Crump's reasons to stay are on the HUD by midday");
             yield return Until(() => d.Sim.Hops.Any(h => h.Kind == HopKind.Chat), d.BlockLength);
             yield return new WaitForSeconds(0.4f);
-            yield return ShotFrom("play_03_midday_chat", new Vector3(-0.2f, 3.6f, -3.2f), new Vector3(-1.0f, 1.6f, 3.0f));
-            yield return Until(() => d.Block == 2, d.dayLength);
-            yield return new WaitForSeconds(40f);
-            yield return ShotFrom("play_04_afternoon_tea", new Vector3(0.6f, 3.0f, -0.6f), new Vector3(-3.6f, 1.8f, 3.6f));
+            yield return ShotFrom("play_03_midday_well", new Vector3(-3.5f, 3.2f, -7.5f), new Vector3(1.5f, 1.2f, -1.0f));
+            yield return Until(() => d.Block == 3, d.dayLength);
+            yield return new WaitForSeconds(30f);
+            yield return ShotFrom("play_04_evening_gathering", new Vector3(-4.5f, 3.4f, -8.0f), new Vector3(1.5f, 1.2f, -1.0f));
 
             int chats = d.Sim.Hops.Count(h => h.Kind == HopKind.Chat);
             int seen = d.Sim.Hops.Count(h => h.Kind == HopKind.Evidence);
@@ -185,6 +186,35 @@ namespace SoTheySay.Slice.Tests
             yield return new WaitForSeconds(0.6f);
             yield return ShotFrom("play_07_caught", crump.transform.position + crump.transform.forward * 4.5f + Vector3.up * 2.2f, crump.transform.position + Vector3.up * 1.4f);
             Assert.IsTrue(d.Sim.Get("crump").Believes(d.Sim.PipRumourKey), "Crump now thinks Pip is a fibber");
+
+            // Pip is walked home to the back yard; the day carries on.
+            yield return Until(() => !d.PipEscorted, 20f);
+            Assert.Less(Vector3.Distance(pip.transform.position, d.pipHome.position), 1f, "Pip is back in the yard");
+            Assert.IsFalse(pip.controller.Frozen, "Pip can move again");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator SeenInCrumpsGrounds_GetsPipShooedOut_AndHeGuardsTheGate()
+        {
+            yield return Load();
+            var crump = d.Agent("crump");
+            yield return Until(() => crump.Arrived, 30f);
+            Assert.AreEqual("manor", crump.Destination.id, "Crump is home in the morning");
+
+            // Walk Pip onto the terrace in front of him.
+            var cc = pip.GetComponent<CharacterController>();
+            cc.enabled = false;
+            pip.transform.position = crump.transform.position + crump.transform.forward * 2.5f;
+            cc.enabled = true;
+            yield return Until(() => d.PipEscorted, 5f);
+            Assert.IsTrue(d.PipEscorted, "Crump spots Pip in his grounds");
+            Assert.IsFalse(d.Sim.Get("crump").Believes(d.Sim.PipRumourKey), "trespassing isn't mischief: no rumour about Pip");
+            yield return Until(() => !d.PipEscorted, 20f);
+            var g = d.Grounds[0];
+            Assert.Less(Vector3.Distance(pip.transform.position, g.throwOut.position), 1f, "Pip lands outside the front gate");
+            Assert.IsFalse(g.Contains(pip.transform.position));
+            yield return Until(() => crump.Arrived, 30f);
+            Assert.Less(Vector3.Distance(crump.transform.position, g.gateWatch.position), 0.6f, "Crump guards the gate");
         }
     }
 }

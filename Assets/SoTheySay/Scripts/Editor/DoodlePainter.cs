@@ -231,8 +231,11 @@ namespace SoTheySay.EditorTools
 
         static IEnumerable<(string, System.Action<FaceCanvas>)> Icons()
         {
+            // Three families, three shapes, three colours (docs/MAP-SLICE.md section 10):
+            // meetings on an orange circle, hints on a yellow diamond, poster spots on a red square.
             yield return ("chat", c =>
             {
+                MeetingBacking(c);
                 c.Ellipse(V(0.5f, 0.56f), new Vector2(0.42f, 0.3f), Ink);
                 c.Ellipse(V(0.5f, 0.56f), new Vector2(0.385f, 0.265f), Paper);
                 c.Polygon(new[] { V(0.3f, 0.34f), V(0.22f, 0.14f), V(0.44f, 0.3f) }, Ink);
@@ -255,14 +258,18 @@ namespace SoTheySay.EditorTools
             });
             yield return ("plant", c =>
             {
+                PosterBacking(c);
                 c.Disc(V(0.5f, 0.66f), 0.17f, C("D9453B"));
                 c.Disc(V(0.46f, 0.7f), 0.05f, C("F2A49B"));
                 c.Stroke(new[] { V(0.5f, 0.5f), V(0.5f, 0.14f) }, 0.035f, C("5E6772"));
             });
             yield return ("pickup", c =>
             {
-                c.Disc(V(0.5f, 0.5f), 0.3f, C("F5CF4B"));
-                Sparkle(c, V(0.5f, 0.5f), 0.16f, Paper);
+                HintBacking(c);
+                c.Polygon(new[] { V(0.36f, 0.32f), V(0.64f, 0.32f), V(0.6f, 0.6f), V(0.4f, 0.6f) }, C("F6CBAA"));
+                for (int i = 0; i < 4; i++)
+                    c.Stroke(new[] { V(0.4f + i * 0.067f, 0.58f), V(0.4f + i * 0.067f, 0.72f) }, 0.045f, C("F6CBAA"));
+                c.Stroke(new[] { V(0.36f, 0.42f), V(0.28f, 0.54f) }, 0.05f, C("F6CBAA"));
             });
             yield return ("wait", c =>
             {
@@ -296,12 +303,14 @@ namespace SoTheySay.EditorTools
             yield return ("already", c => c.Stroke(new[] { V(0.22f, 0.52f), V(0.42f, 0.3f), V(0.8f, 0.76f) }, 0.09f, C("5FAE5A")));
             yield return ("listen", c =>
             {
+                HintBacking(c);
                 c.Ellipse(V(0.5f, 0.52f), new Vector2(0.22f, 0.32f), C("F6CBAA"));
                 c.Curve(V(0.42f, 0.64f), V(0.56f, 0.74f), V(0.58f, 0.52f), 0.03f, C("C98B6E"));
                 c.Curve(V(0.58f, 0.52f), V(0.6f, 0.36f), V(0.48f, 0.34f), 0.03f, C("C98B6E"));
             });
             yield return ("eye", c =>
             {
+                HintBacking(c);
                 c.Ellipse(V(0.5f, 0.5f), new Vector2(0.36f, 0.2f), Ink);
                 c.Ellipse(V(0.5f, 0.5f), new Vector2(0.32f, 0.16f), Paper);
                 c.Disc(V(0.5f, 0.5f), 0.11f, C("4B3426"));
@@ -319,11 +328,57 @@ namespace SoTheySay.EditorTools
                 Heart(c, V(0.5f, 0.7f), 0.18f, C("E3675F"), 0f);
             });
             yield return ("dawn", c => { Sun(c, V(0.5f, 0.4f), 0.24f, C("F7B84B")); Horizon(c); });
+            // Crump's reasons to stay: his rent (coins), his standing (top hat), his manor (house).
+            yield return ("reason_rent", c =>
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    c.Ellipse(V(0.42f, 0.26f + i * 0.09f), new Vector2(0.2f, 0.07f), Ink);
+                    c.Ellipse(V(0.42f, 0.26f + i * 0.09f), new Vector2(0.18f, 0.055f), C("F2C33C"));
+                }
+                c.Disc(V(0.68f, 0.4f), 0.15f, Ink);
+                c.Disc(V(0.68f, 0.4f), 0.13f, C("F2C33C"));
+                c.Stroke(Ellipse(V(0.68f, 0.4f), new Vector2(0.08f, 0.08f)), 0.014f, C("D29A1F"));
+            });
+            yield return ("reason_standing", c => TopHat(c, new Vector2(0.5f, 0.2f), 0.62f));
+            yield return ("reason_manor", c => { House(c, new Vector2(0.44f, 0.16f), 0.5f, C("9C8BB5")); Tower(c); });
+            yield return ("goal", c =>
+            {
+                c.Polygon(RoundRect(0.2f, 0.12f, 0.8f, 0.88f, 0.05f), Paper);
+                c.Stroke(new[] { V(0.2f, 0.12f), V(0.8f, 0.12f), V(0.8f, 0.88f), V(0.2f, 0.88f), V(0.2f, 0.12f) }, 0.025f, Ink);
+                TopHat(c, new Vector2(0.5f, 0.56f), 0.36f);
+                c.Stroke(new[] { V(0.3f, 0.42f), V(0.7f, 0.42f) }, 0.03f, C("D9453B"));
+                for (int i = 0; i < 3; i++) c.Stroke(new[] { V(0.3f, 0.32f - i * 0.07f), V(0.7f, 0.32f - i * 0.07f) }, 0.018f, Ink);
+            });
+            yield return ("shoo", c =>
+            {
+                c.Stroke(new[] { V(0.22f, 0.5f), V(0.72f, 0.5f) }, 0.08f, C("D9453B"));
+                c.Polygon(new[] { V(0.66f, 0.68f), V(0.86f, 0.5f), V(0.66f, 0.32f) }, C("D9453B"));
+                c.Stroke(new[] { V(0.18f, 0.24f), V(0.18f, 0.76f) }, 0.04f, C("966A4E"));
+            });
         }
 
         // ------------------------------------------------------------------ drawing helpers
 
         static Vector2 V(float x, float y) => new(x, y);
+
+        static void MeetingBacking(FaceCanvas c)
+        {
+            c.Disc(V(0.5f, 0.5f), 0.48f, Ink);
+            c.Disc(V(0.5f, 0.5f), 0.455f, C("E8803A"));
+        }
+
+        static void HintBacking(FaceCanvas c)
+        {
+            c.Polygon(new[] { V(0.5f, 0.99f), V(0.99f, 0.5f), V(0.5f, 0.01f), V(0.01f, 0.5f) }, Ink);
+            c.Polygon(new[] { V(0.5f, 0.95f), V(0.95f, 0.5f), V(0.5f, 0.05f), V(0.05f, 0.5f) }, C("F5CF4B"));
+        }
+
+        static void PosterBacking(FaceCanvas c)
+        {
+            c.Polygon(RoundRect(0.06f, 0.06f, 0.94f, 0.94f, 0.06f), Ink);
+            c.Polygon(RoundRect(0.09f, 0.09f, 0.91f, 0.91f, 0.05f), C("F2B6AE"));
+        }
 
         static List<Vector2> RoundRect(float x0, float y0, float x1, float y1, float r)
         {

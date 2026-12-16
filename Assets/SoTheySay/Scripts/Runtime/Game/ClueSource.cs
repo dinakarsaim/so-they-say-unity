@@ -29,6 +29,8 @@ namespace SoTheySay.Game
         public int block = -1;
         public float radius = 3.5f;
         public float secondsNeeded = 3f;
+        /// <summary>Something it reveals instead of (or as well as) a lie: "goal" shows Crump's reasons to stay.</summary>
+        public string reveals;
         /// <summary>For pickups: the object that disappears when picked up.</summary>
         public GameObject item;
 

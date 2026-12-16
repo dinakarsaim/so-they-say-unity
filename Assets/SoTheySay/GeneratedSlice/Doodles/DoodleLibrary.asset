@@ -95,4 +95,14 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: f30112d12cc5e42a384be1c1a84e7c07, type: 3}
   - id: dawn
     texture: {fileID: 2800000, guid: 2d2f0e03e3b484727805a784e62cfc86, type: 3}
+  - id: reason_rent
+    texture: {fileID: 2800000, guid: 8cfbc6b146f704cad9d25a3607a4f70e, type: 3}
+  - id: reason_standing
+    texture: {fileID: 2800000, guid: 7670da0384bb84dc496b21328950d3c1, type: 3}
+  - id: reason_manor
+    texture: {fileID: 2800000, guid: 05a5e51855b83429d8217ca609b5da22, type: 3}
+  - id: goal
+    texture: {fileID: 2800000, guid: d330d06fab05346c6a65d1fc14646ef2, type: 3}
+  - id: shoo
+    texture: {fileID: 2800000, guid: 20248368ff92d42a398dd134f0abb25c, type: 3}
   cardMaterial: {fileID: 2100000, guid: 0534df4d65aef426caec4f6000af9af3, type: 2}

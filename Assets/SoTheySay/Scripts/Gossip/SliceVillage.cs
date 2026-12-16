@@ -30,17 +30,19 @@ namespace SoTheySay.Gossip
             v.AddClaim(new ClaimDef { Id = "in_love", Target = ClaimTarget.Person, Valence = 1, Juicy = 0.95f });
             v.AddClaim(new ClaimDef { Id = "fibber", Target = ClaimTarget.Pip, Valence = -1, Juicy = 1f, CanComeTrue = false });
 
-            // Routines: morning, midday, afternoon, evening.
+            // Routines: morning, midday, afternoon, evening (docs/MAP-SLICE.md section 5). One meeting
+            // every block: the bakery door in the morning, tea and the well at midday, the shrine in
+            // the afternoon, and everyone but Crump on the green in the evening.
             v.Villagers.Add(new VillagerDef { Id = "pell", Name = "Nana Pell", Voice = Voice.Exaggerator, Ear = Ear.LevelHeaded,
-                Routine = new[] { "bakery", "bakery", "tea", "well" } });
+                Routine = new[] { "bakery", "bakery", "shrine", "well" } });
             v.Villagers.Add(new VillagerDef { Id = "crump", Name = "Crump", Voice = Voice.Jealous, Ear = Ear.Sceptic,
                 Routine = new[] { "manor", "tea", "well", "manor" } });
             v.Villagers.Add(new VillagerDef { Id = "juno", Name = "Juno", Voice = Voice.Gossip, Ear = Ear.LevelHeaded,
-                Routine = new[] { "tea", "tea", "tea", "well" } });
+                Routine = new[] { "bakery", "tea", "tea", "well" } });
             v.Villagers.Add(new VillagerDef { Id = "hollis", Name = "Hollis", Voice = Voice.Exaggerator, Ear = Ear.Gullible,
-                Routine = new[] { "fields", "well", "tea", "tea" } });
+                Routine = new[] { "fields", "well", "shrine", "well" } });
             v.Villagers.Add(new VillagerDef { Id = "wren", Name = "Wren", Voice = Voice.Faithful, Ear = Ear.Pious,
-                Routine = new[] { "shrine", "well", "shrine", "tea" } });
+                Routine = new[] { "shrine", "well", "shrine", "well" } });
 
             v.Relations.Add(new RelationDef("pell", "juno", Relation.Friend));
             v.Relations.Add(new RelationDef("pell", "wren", Relation.Friend));

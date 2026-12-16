@@ -2,6 +2,41 @@
 
 Versions continue from the Godot prototype (0.1–0.6, in `dinakarsaim/so-they-say`).
 
+## 0.10.0 (2026-12-17): the slice map, designed (docs/MAP-SLICE.md)
+- **A new 68 × 56 m village** replaces the one 14 × 11 m square: a hub-and-spoke layout around
+  the green (the well), Nana's bakery with Pip's back yard, the hedged tea garden with its
+  chestnut, **Crump's private grounds** (terrace, topiary, kitchen garden and pond, orchard,
+  tower), the shrine garden, Hollis's fields, four cottages, and the road out over the stream.
+- **A ring of kid-only back lanes** behind every garden, 1.5 m hedges Pip can't vault, with
+  kid-sized gaps into each district. The road runs between 0.95 m hedges Pip can crouch behind
+  and vault.
+- **New routines** (`SliceVillage`): a morning meeting at the bakery door, Crump at tea at midday
+  and alone at the well in the afternoon, the shrine meeting, and an evening gathering of four at
+  the well. Villagers stand and **face the way the design says** (`Place` stands, per-block
+  overrides), so what they can see is predictable.
+- **Three poster spots** instead of the noticeboard: the tea-garden gate, the green's board and
+  the shrine signpost, each quiet at a set time. A red pin marks empty spots nearby.
+- **Hiding spots** by every meeting (flour sacks, a bush under the chestnut, a flower cart, the
+  terrace urn, a shrine lantern, a haystack). Timed hints: Crump's rent on the terrace (morning),
+  his wig at tea (midday), his hat at the well (afternoon).
+- **Crump's grounds are private:** if he sees Pip there, Pip is shooed out of the front gate and
+  he guards it for the rest of the block. Getting caught at mischief now walks Pip home; the day
+  carries on.
+- **The goal is shown:** overhearing Nana and Juno at the bakery door (or reaching midday) puts
+  Crump's three reasons to stay on the HUD (coins, top hat, house) with the lies that break each,
+  greyed until found.
+- **Readable icons:** meetings on orange circles, hints on yellow diamonds, poster spots on red
+  squares; a one-line caption in Pip's voice the first time each thing turns up; a lie's card
+  carries its name in words until it's been used twice.
+- **Meeting sounds** (synthesised placeholders): bakery bell, kettle, well bucket, shrine bell,
+  evening chime.
+- **Balance:** `HearBase` 0.18 → 0.10 and `EvidenceStrength` 0.4 → 0.3, so no single action
+  lands a lie on the new routines. New strategy tests guard that, and that the first morning's
+  plan (poster plus a whisper to Juno) still lands.
+- **Tests:** 33 edit-mode, 8 play-mode (41 in all), including map checks: each poster spot is
+  quiet and read when the design says, and each hiding spot hears its meeting while hiding a
+  crouched Pip.
+
 ## 0.9.0 (2026-12-17): the core loop in blockout
 - **The slice scene** (`Scenes/Slice.unity`, built by `SliceBuilder`): the look-test square
   plus Crump's manor (with a tower) behind its garden fence, Juno's tea stall, Wren's

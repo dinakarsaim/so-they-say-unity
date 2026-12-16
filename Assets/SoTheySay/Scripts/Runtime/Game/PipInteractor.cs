@@ -41,7 +41,7 @@ namespace SoTheySay.Game
         void Update()
         {
             if (director == null) return;
-            if (director.InDawn)
+            if (director.InDawn || director.PipEscorted)
             {
                 Close();
                 PromptIcon = null;
@@ -54,6 +54,7 @@ namespace SoTheySay.Game
             {
                 PromptIcon = "whisper";
                 PromptPosition = villager.HeadPoint;
+                director.FirstTime("whisper");
             }
             else if (pickup != null)
             {
@@ -130,7 +131,7 @@ namespace SoTheySay.Game
             if (controller != null) controller.Frozen = true;
             if (villager != null)
             {
-                villager.LookAtTarget(transform);
+                villager.LookAtTarget(transform, 8f);
                 Face(villager.transform.position);
             }
             if (spot != null) Face(spot.transform.position);

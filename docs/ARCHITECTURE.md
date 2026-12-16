@@ -121,22 +121,27 @@ whispers alone never land overnight, even to everyone; evidence alone doesn't ei
 right first ear (Juno, the gossip) plus evidence where the afternoon crowd is does. Evidence
 is how a lie lands fast, and it's also how Pip gets caught.
 
-## How the slice runs (v0.9)
+## How the slice runs (v0.10)
 `Runtime/Game/`, all in namespace `SoTheySay.Game`:
 
 | Script | Job |
 |---|---|
 | `GossipDirector` | Owns the `GossipSim`. Runs the clock (`dayLength` 600 s, 4 blocks), sends villagers to their routine's place each block, starts a chat once per pair per block when both have arrived (calls `Converse`), turns every `Hop` into a doodle flying to the listener, checks posters being seen, runs clues, and plays the dawn sequence. `normalSpeed` speeds everything up for tests. |
 | `VillagerAgent` | A villager's body: walks paths, chats, faces, the belief stack over the head, leaving. |
-| `Place` | A routine place (id matches the gossip data): stand points, a landmark (what transforms), a dawn viewpoint. |
+| `Place` | A routine place (id matches the gossip data): stand points (and which way to face), per-block stand overrides (`blockStands`), the meeting sound per block (`tells`), a landmark (what transforms), a dawn viewpoint. `Stand(block, index)` gives position and facing. |
+| `PrivateGround` | Someone's grounds (Crump's): seen there by the owner, Pip is shooed out to `throwOut` and the owner guards `gateWatch`. |
+| `Tells` | Synthesised meeting sounds (bell, kettle, bucket, shrine bell, chime); placeholders. |
 | `VillagePaths` | Waypoint graph with shortest paths. |
 | `Awareness` | Sight (130°, 7 m / 4 m sneaking, blocked by cover) and hearing, from METRICS. |
 | `PipInteractor` | The interact button: pick up, whisper menu, plant (hold). Catches Pip if the subject sees the whisper. |
-| `ClueSource` | Pick up / watch / eavesdrop; unlocks a lie key. |
-| `EvidenceSpot` | The noticeboard; holds a poster until dawn. |
+| `ClueSource` | Pick up / watch / eavesdrop, optionally only in one `block`; unlocks a lie key, or `reveals` "goal" (Crump's reasons on the HUD). |
+| `EvidenceSpot` | A poster spot (`tea_gate`, `green_board`, `shrine_sign`); holds a poster until dawn. |
 | `Transformations` | What each true lie does at dawn, plus the camera viewpoint to show it off. |
 | `DoodleCard`, `DoodleLibrary` | Billboard doodles that pop, wobble and fly; the generated textures. |
-| `SliceHud` | Placeholder IMGUI HUD. |
+| `SliceHud` | Placeholder IMGUI HUD: clock, Crump's reasons, notebook (with word labels until a lie is used twice), prompts, menu, toasts, first-time captions (`CaptionText`), dawn. |
+
+The map's positions live in `SliceBuilder` and match `docs/slice_map.py` / MAP-SLICE.md (metres,
+x east, z north). `SliceMapTests` check the built map against the design.
 
 Flow of a lie: find a clue → `Unlock` (card flies to Pip) → whisper (`Sim.Whisper`, card
 flies to the listener) → chats at places (`Sim.Converse`, cards hop head to head; twists

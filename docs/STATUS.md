@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-17 · **Version:** 0.9.0 (core loop in blockout) · **Commit:** see `git log -1`
+**Last updated:** 2026-12-17 · **Version:** 0.10.0 (the slice map, designed) · **Commit:** see `git log -1`
 
 Keep this file current: it's how a new session knows where to start.
 
@@ -22,7 +22,13 @@ Keep this file current: it's how a new session knows where to start.
   - **4 play-mode tests pass** (35 tests in all). In a day played at speed, whispering to
     Juno and Wren plus one poster gets every villager believing the haunted manor (share
     1.00), and it comes true at the first dawn.
-- **Not verified by a person:** nobody has *played* the slice yet. The tests prove the rules
+- **Done: the slice map** from [MAP-SLICE.md](MAP-SLICE.md) (v0.10), approved by the user and
+  built. It covers a 68 × 56 m hub-and-spoke village, Crump's private grounds, the back-lane ring
+  with kid-sized gaps, timed meetings with sounds, three poster spots with quiet times, hiding
+  spots, timed hints, the goal shown on the HUD, icon families, first-time captions and word
+  labels. **41 tests pass** (33 edit-mode, 8 play-mode), including map checks against the design.
+  Stills: `Captures/Slice/01_overview.png`, `11_plan.png` (top-down) and `09_from_home.png`.
+- **Not verified by a person:** nobody has *played* v0.10 yet. The tests prove the rules
   and the controls work; they can't judge feel, camera, pacing, readability or fun.
 
 ## How to play the slice
@@ -37,27 +43,34 @@ the game to steer the camera with the mouse (Esc lets go).
 | Menu: choose / confirm / cancel | A, D / E / Q | d-pad / A / B |
 | Make time fly | hold T | hold Y |
 
-A first route: pick up the sheet in Nana's laundry basket (the sparkle west of the bakery),
-whisper the haunted manor to Juno at the tea stall and Wren at the shrine, pin it on the
-noticeboard when nobody's looking, then let time fly to dawn.
+A first route (MAP-SLICE section 8): Pip starts in Nana's back yard. Pick up the sheet in the
+laundry basket. Go round the side of the bakery and hide by the flour sacks to hear Nana and
+Juno: Crump's reasons to stay appear. Whisper the haunted manor to Juno, then pin it on the
+green's board while the green is empty (morning). At midday take the west back lane to the
+chestnut in the tea garden to overhear Crump's wig. Let time fly to dawn.
 
 ## Honest critique (player appeal), to act on after the user plays
-1. **Nothing spreads in the morning.** No two villagers share a place in block 0, so the
-   first doodle hop is about 2.5 minutes in. The whisper itself reacts at once, but the
-   "minutes" payoff starts late. Proposal: one morning meeting (e.g. Pell visits Juno's
-   stall first thing). This changes the balance tests, so it's the user's call.
-2. **The dawn sequence can't be skipped yet** (METRICS says skippable, at most 45 s).
-3. **Villagers are tubes with stick arms.** Fine for blockout, but a hook-test clip
+1. **The map reads as a grid from above.** The ring lane and the hedged boxes are rectangles,
+   which is clear but artificial. In the art pass, curve the lanes, vary the hedge heights and
+   add landmarks along the ring so it feels like a real village's back ways.
+2. **The green's board is read by only Hollis in the evening** (the others face the well), not
+   the "four readers" the design promised. The gathering's talk spreads it on, but the jackpot
+   feels smaller. Possible fix: the evening crowd faces the board, or a lantern draws their eyes.
+3. **Watching a clue is still just standing near Crump** with a progress ring; hiding spots now
+   make it a positioning puzzle, not a minigame.
+4. **The meeting sounds are synthesised placeholders**, and the captions are plain IMGUI text.
+5. **The dawn sequence can't be skipped yet** (METRICS says skippable, at most 45 s).
+6. **Villagers are tubes with stick arms.** Fine for blockout, but a hook-test clip
    needs at least better arms and silhouettes.
-4. **The HUD is an IMGUI placeholder**, with a little text ("Day 1", key glyphs).
-5. **Clues are thin:** "watch Crump at the well" is just standing near him. Eavesdropping
-   needs a reason to hide (the open question about a minigame vs positioning).
+7. Two of the design's two-step plans (a hat poster at the tea gate plus Wren, or on the green
+   in the evening plus Hollis) don't land in one day with the new tuning. They need a second day.
 
 ## Roadmap (agreed order: game first, art later, marketing early)
 1. **Measurements**: **approved** and applied.
 2. **Gossip rules in C#**: **done** (v0.8). Tune with the `BalanceReport` test.
-3. **Core loop in blockout**: **built** (v0.9). **Next: the user playtests it for fun**, then
-   fix what they find, then post the transformation as a hook-test clip.
+3. **Core loop in blockout**: **built** (v0.9); **map redesigned** (v0.10). **Next: the user
+   playtests v0.10 for fun**, then fix what they find, then post the transformation as a
+   hook-test clip.
 4. **Content formats as data:** conversations, clues, lies and their transformations,
    routines, people's rules (now in C#: `SliceVillage.cs`, `SliceBuilder.cs`). Then the
    slice's content: Crump's scheme page, more evidence spots, the doodle notebook.
@@ -66,9 +79,13 @@ noticeboard when nobody's looking, then let time fly to dawn.
 6. The rest of the game: 4–5 targets, Crump as the finale.
 
 ## Next step
-1. **The user plays the slice** (above) and says what's fun, confusing or dull.
-2. Act on that, plus the critique list above (morning meeting, dawn skip).
-3. Then roadmap step 4.
+1. **Done (2026-12-17):** the user played v0.9 and found the board always watched, sneaking and
+   the world undesigned, and the icons confusing. MAP-SLICE.md answered that; the user approved
+   it ("Approve, build it"), and it's built (v0.10).
+2. **Now: the user playtests v0.10.** Things to watch: is the goal clear from the bakery door?
+   Do players find and use the back lanes? Does the tower pull them? Are any icons still
+   misread (MAP-SLICE section 10, step 5)?
+3. Then the dawn skip, then roadmap step 4.
 
 ## Open questions (for the user)
 See DESIGN.md section 13: how much Nana knows; the targets before Crump; eavesdropping

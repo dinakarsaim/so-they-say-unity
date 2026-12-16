@@ -33,18 +33,28 @@ namespace SoTheySay.Game
 
         readonly List<Vector3> path = new();
         Vector3 standPoint;
+        Quaternion standRotation = Quaternion.identity;
         Transform lookAt;
-        float chatUntil, reactUntil;
+        float chatUntil, reactUntil, lookUntil;
         bool hurrying, leaving;
         DoodleCard chatBubble;
         readonly List<DoodleCard> stack = new();
 
         /// <summary>Walk to a stand point at a place, along the village paths.</summary>
-        public void GoTo(Place place, int standIndex, VillagePaths paths, bool hurry = false)
+        public void GoTo(Place place, int standIndex, VillagePaths paths, bool hurry = false, int block = -1)
+        {
+            if (Gone) return;
+            var (pos, rot) = place.Stand(block, standIndex);
+            GoToPoint(place, pos, rot, paths, hurry);
+        }
+
+        /// <summary>Walk to a particular spot that counts as being at a place (Crump guarding his gate).</summary>
+        public void GoToPoint(Place place, Vector3 point, Quaternion facing, VillagePaths paths, bool hurry = false)
         {
             if (Gone) return;
             Destination = place;
-            standPoint = place.StandPoint(standIndex);
+            standPoint = point;
+            standRotation = facing;
             hurrying = hurry;
             path.Clear();
             path.AddRange(paths != null ? paths.Path(transform.position, standPoint) : new List<Vector3> { standPoint });
@@ -52,15 +62,18 @@ namespace SoTheySay.Game
         }
 
         /// <summary>Appear at a place at once (start of a day).</summary>
-        public void PlaceAt(Place place, int standIndex)
+        public void PlaceAt(Place place, int standIndex, int block = -1)
         {
             if (Gone) return;
             Destination = place;
-            standPoint = place.StandPoint(standIndex);
+            (standPoint, standRotation) = place.Stand(block, standIndex);
             path.Clear();
             transform.position = standPoint;
-            FaceToward(place.transform.position);
+            transform.rotation = standRotation;
         }
+
+        /// <summary>The way this villager faces when settled at their spot.</summary>
+        public Quaternion StandRotation => standRotation;
 
         /// <summary>Pack up and walk out of the village for good.</summary>
         public void Leave(Vector3 exit, VillagePaths paths)
@@ -97,7 +110,13 @@ namespace SoTheySay.Game
             if (d.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(d);
         }
 
-        public void LookAtTarget(Transform t) => lookAt = t;
+        /// <summary>Turn to watch something; after <paramref name="seconds"/> (0 = until a chat ends)
+        /// they settle back to their spot's facing.</summary>
+        public void LookAtTarget(Transform t, float seconds = 0f)
+        {
+            lookAt = t;
+            lookUntil = seconds > 0f ? Time.time + seconds : 0f;
+        }
 
         /// <summary>
         /// Show what this villager believes: a doodle card per rumour, biggest first. Half-believed
@@ -139,7 +158,7 @@ namespace SoTheySay.Game
                     if (path.Count == 0)
                     {
                         if (leaving) { Vanish(); return; }
-                        if (Destination != null) FaceToward(Destination.transform.position);
+                        transform.rotation = standRotation;
                     }
                 }
                 else
@@ -155,6 +174,12 @@ namespace SoTheySay.Game
                 d.y = 0;
                 if (d.sqrMagnitude > 1e-3f)
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 240f * dt);
+                if (lookUntil > 0f && Time.time > lookUntil) { lookAt = null; lookUntil = 0f; }
+            }
+            else
+            {
+                // Settle back to facing the designed way, so what they can see stays predictable.
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, standRotation, 120f * dt);
             }
 
             if (chatBubble != null && !Chatting)

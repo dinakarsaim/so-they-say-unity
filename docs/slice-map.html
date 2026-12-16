@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>So They Say: slice map by time of day</title>
+<style>
+:root{--text-primary:#2b2b2b;--text-secondary:#666;--border-strong:#bbb;--radius:8px;
+--bg-accent:#e3ecfb;--text-accent:#1f4f9c;--bg-danger:#fbe4e4;--text-danger:#a32d2d;
+--bg-warning:#fbeed5;--text-warning:#854f0b;--bg-success:#e3f2dc;--text-success:#3b6d11}
+body{font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:var(--text-primary)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font-family:inherit}
+</style></head><body>
+<h2 class="sr-only">Interactive slice map: pick a time of day to see where each villager stands, what they can see, and which poster spots are safe.</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px" id="blocks"></div>
+<svg width="100%" viewBox="0 0 680 610" role="img">
+<title>So They Say: slice map, redesigned</title>
+<desc>Top-down plan of the redesigned village: the green as a public hub, the tea garden, Crump's private manor grounds, the shrine hill, the fields and a ring of kid-only back lanes, with meeting points, hints, poster spots, hiding spots and kid-sized gaps.</desc>
+<rect x="0" y="0" width="680" height="610" rx="12" fill="#F7F1E3"/>
+<rect x="34.0" y="11.5" width="612.0" height="499.5" rx="8" fill="#A9CB8B" stroke="none" stroke-width="0.5" opacity="1"/>
+<path d="M34.0 461.5 L160.0 457.0 L268.0 466.0 L340.0 461.5 L430.0 457.0 L538.0 466.0 L646.0 459.7" fill="none" stroke="#73B6C6" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<rect x="457.0" y="187.0" width="162.0" height="216.0" rx="4" fill="#D6CDEA" stroke="#4F8A4A" stroke-width="4" opacity="1"/>
+<rect x="529.0" y="97.0" width="81.0" height="72.0" rx="4" fill="#9CC47A" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="545.2" cy="154.6" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="545.2" cy="131.2" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="545.2" cy="107.8" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="572.2" cy="154.6" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="572.2" cy="131.2" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="572.2" cy="107.8" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="599.2" cy="154.6" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="599.2" cy="131.2" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="599.2" cy="107.8" r="8.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="70.0" y="340.0" width="153.0" height="90.0" rx="3" fill="#C9A46E" stroke="none" stroke-width="0.5" opacity="1"/>
+<path d="M79.0 423.7 L79.0 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M95.2 423.7 L95.2 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M111.4 423.7 L111.4 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M127.6 423.7 L127.6 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M143.8 423.7 L143.8 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M160.0 423.7 L160.0 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M176.2 423.7 L176.2 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M192.4 423.7 L192.4 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M208.6 423.7 L208.6 346.3" fill="none" stroke="#E8B92E" stroke-width="8.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<circle cx="502.0" cy="74.5" r="50.4" fill="#BCD5A6" stroke="#8BB86D" stroke-width="1" opacity="1"/>
+<rect x="106.0" y="196.0" width="126.0" height="126.0" rx="4" fill="#AFD48C" stroke="#4F8A4A" stroke-width="4" opacity="1"/>
+<circle cx="164.5" cy="259.0" r="26.1" fill="#70AD5D" stroke="none" stroke-width="0.5" opacity="0.6"/>
+<rect x="250.0" y="196.0" width="180.0" height="144.0" rx="4" fill="#EAD9B5" stroke="none" stroke-width="0.5" opacity="1"/>
+<path d="M340.0 196.0 L340.0 178.0" fill="none" stroke="#E6D3AC" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M250.0 259.0 L232.0 259.0" fill="none" stroke="#E6D3AC" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M430.0 248.2 L457.0 248.2 L515.5 248.2" fill="none" stroke="#E6D3AC" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M416.5 205.0 L453.4 145.6 L482.2 102.4" fill="none" stroke="#E6D3AC" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M340.0 340.0 L340.0 511.0" fill="none" stroke="#E6D3AC" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M259.0 331.0 L223.0 358.0" fill="none" stroke="#E6D3AC" stroke-width="21.599999999999998" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M316.6 349.0 L316.6 446.2" fill="none" stroke="#4F8A4A" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M363.4 349.0 L363.4 446.2" fill="none" stroke="#4F8A4A" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="316.6" y="448.0" width="46.8" height="27.0" rx="1" fill="#C49D74" stroke="#3A2A22" stroke-width="0.6" opacity="1"/>
+<rect x="295.0" y="124.0" width="90.0" height="54.0" rx="3" fill="#F6EBD6" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<rect x="286.0" y="82.6" width="108.0" height="41.4" rx="2" fill="#DDE9C6" stroke="#C49D74" stroke-width="1.5" opacity="1"/>
+<path d="M295.0 106.0 L331.0 106.0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="169.0" y="133.0" width="72.0" height="45.0" rx="3" fill="#F2CFC1" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<rect x="160.0" y="82.6" width="90.0" height="50.4" rx="2" fill="#DDE9C6" stroke="#C49D74" stroke-width="1.5" opacity="1"/>
+<rect x="394.0" y="133.0" width="36.0" height="45.0" rx="3" fill="#D3E1EC" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<rect x="250.0" y="367.0" width="54.0" height="45.0" rx="3" fill="#F6E2A9" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<rect x="376.0" y="367.0" width="54.0" height="45.0" rx="3" fill="#DAE5C9" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<rect x="520.0" y="205.0" width="72.0" height="81.0" rx="3" fill="#D0C9BD" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<circle cx="529.0" cy="205.0" r="14.4" fill="#9E6B83" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<rect x="520.0" y="286.0" width="72.0" height="27.0" rx="1" fill="#EADCBD" stroke="#3A2A22" stroke-width="0.5" opacity="1"/>
+<rect x="466.0" y="200.5" width="45.0" height="69.3" rx="2" fill="#B9D79A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="465.1" y="367.9" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="486.7" y="367.9" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="465.1" y="344.5" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="486.7" y="344.5" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="465.1" y="321.1" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="486.7" y="321.1" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="470.5" y="290.5" width="16.2" height="16.2" rx="2" fill="#4F8A4A" stroke="none" stroke-width="0.5" opacity="1"/>
+<rect x="529.0" y="331.0" width="81.0" height="67.5" rx="2" fill="#B7CF8E" stroke="none" stroke-width="0.5" opacity="1"/>
+<circle cx="577.6" cy="363.4" r="14.4" fill="#73B6C6" stroke="#3A2A22" stroke-width="0.5" opacity="1"/>
+<rect x="190.6" y="235.6" width="28.8" height="12.6" rx="1" fill="#C49D74" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<circle cx="205.0" cy="263.5" r="7.2" fill="#F7F1E3" stroke="#3A2A22" stroke-width="0.6" opacity="1"/>
+<rect x="199.6" y="349.0" width="18.0" height="18.0" rx="1" fill="#966A4E" stroke="#3A2A22" stroke-width="0.6" opacity="1"/>
+<circle cx="353.5" cy="277.0" r="8.1" fill="#B3AB9F" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<circle cx="502.0" cy="70.0" r="7.2" fill="#E2AE3C" stroke="#3A2A22" stroke-width="0.8" opacity="1"/>
+<path d="M61.0 56.5 L448.0 56.5 L493.0 21.4 L574.0 47.5 L574.0 91.6" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M61.0 56.5 L61.0 441.7" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M61.0 441.7 L628.0 441.7" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M628.0 441.7 L628.0 376.0" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M340.0 82.6 L340.0 56.5" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M205.0 82.6 L205.0 56.5" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M106.0 268.0 L61.0 268.0" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M70.0 385.0 L61.0 385.0" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M457.0 349.0 L440.8 358.0 L440.8 441.7" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M565.0 169.0 L565.0 187.0" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M628.0 376.0 L619.0 376.0" fill="none" stroke="#FFC530" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="7 4"/>
+<path d="M334.0 82.2L346.0 82.2L340.0 71.2Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M199.0 82.2L211.0 82.2L205.0 71.2Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M100.0 273.0L112.0 273.0L106.0 262.0Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M334.0 446.7L346.0 446.7L340.0 435.7Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M616.6 381.0L628.6 381.0L622.6 370.0Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M451.0 354.0L463.0 354.0L457.0 343.0Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M559.0 186.6L571.0 186.6L565.0 175.6Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<path d="M59.5 390.0L71.5 390.0L65.5 379.0Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<circle cx="364.3" cy="187.0" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<circle cx="181.6" cy="262.6" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<circle cx="343.6" cy="300.4" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<circle cx="529.0" cy="309.4" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<circle cx="527.2" cy="91.6" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<circle cx="142.0" cy="367.0" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<circle cx="327.4" cy="183.4" r="9.5" fill="#E8803A" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="327.4" y="183.4" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">M1</text>
+<circle cx="224.8" cy="266.2" r="9.5" fill="#E8803A" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="224.8" y="266.2" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">M2</text>
+<circle cx="340.0" cy="259.0" r="9.5" fill="#E8803A" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="340.0" y="259.0" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">M3</text>
+<circle cx="480.4" cy="64.6" r="9.5" fill="#E8803A" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="480.4" y="64.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">M4</text>
+<path d="M313.0 86.0L324.0 97.0L313.0 108.0L302.0 97.0Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="313.0" y="97.0" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#3A2A22">H1</text>
+<path d="M577.6 373.1L588.6 384.1L577.6 395.1L566.6 384.1Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="577.6" y="384.1" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#3A2A22">H2</text>
+<path d="M530.8 35.6L541.8 46.6L530.8 57.6L519.8 46.6Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="530.8" y="46.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#3A2A22">H3</text>
+<path d="M514.6 312.8L525.6 323.8L514.6 334.8L503.6 323.8Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="514.6" y="323.8" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#3A2A22">H4</text>
+<path d="M325.6 293.0L336.6 304.0L325.6 315.0L314.6 304.0Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="325.6" y="304.0" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#3A2A22">H5</text>
+<path d="M163.6 269.6L174.6 280.6L163.6 291.6L152.6 280.6Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="163.6" y="280.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#3A2A22">H6</text>
+<rect x="230.2" y="284.2" width="18" height="18" rx="2" fill="#D9453B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="239.2" y="293.2" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">P1</text>
+<rect x="313.0" y="316.6" width="18" height="18" rx="2" fill="#D9453B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="322.0" y="325.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">P2</text>
+<rect x="444.4" y="136.6" width="18" height="18" rx="2" fill="#D9453B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="453.4" y="145.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF">P3</text>
+<text x="340.0" y="145.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;fill:#3A2A22">Nana's bakery</text>
+<text x="340.0" y="159.1" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Pip's home, start</text>
+<text x="205.0" y="155.5" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Cottage</text>
+<text x="164.5" y="215.8" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;fill:#3A2A22">Tea garden</text>
+<text x="291.4" y="232.0" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;fill:#3A2A22">Village green</text>
+<text x="291.4" y="245.5" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">the hub, public</text>
+<text x="556.0" y="239.2" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;fill:#3A2A22">Manor</text>
+<text x="556.0" y="252.7" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Crump's</text>
+<text x="488.5" y="217.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Front</text>
+<text x="488.5" y="229.3" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">lawn</text>
+<text x="488.5" y="396.7" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Topiary</text>
+<text x="569.5" y="339.1" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Kitchen garden</text>
+<text x="569.5" y="110.5" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Orchard</text>
+<text x="435.4" y="28.6" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;fill:#3A2A22">Shrine hill</text>
+<text x="146.5" y="410.2" text-anchor="middle" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:500;fill:#3A2A22">Hollis's fields</text>
+<text x="392.2" y="491.2" text-anchor="start" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Road out</text>
+<text x="124.0" y="37.6" text-anchor="start" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">North lane</text>
+<text x="41.2" y="169.0" text-anchor="start" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">West</text>
+<text x="41.2" y="181.6" text-anchor="start" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">lane</text>
+<text x="124.0" y="486.7" text-anchor="start" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;fill:#3A2A22">Stream bank</text>
+<g id="people"></g>
+<circle cx="48" cy="548" r="8" fill="#E8803A" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="66" y="548" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Meeting point</text>
+<path d="M48 565L57 574L48 583L39 574Z" fill="#F5CF4B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="66" y="574" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Hint</text>
+<rect x="212.5" y="540.5" width="15" height="15" rx="2" fill="#D9453B" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="238" y="548" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Poster spot</text>
+<circle cx="220" cy="574" r="6" fill="#4F8A4A" stroke="#FFFFFF" stroke-width="1.6"/>
+<text x="238" y="574" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Hiding spot (cover)</text>
+<path d="M404 553L416 553L410 542Z" fill="#FFC530" stroke="#3A2A22" stroke-width="0.8"/>
+<text x="428" y="548" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Kid-sized gap</text>
+<path d="M398 574L422 574" stroke="#FFC530" stroke-width="3.2" stroke-dasharray="7 4" fill="none"/>
+<text x="428" y="574" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Back lane (Pip only)</text>
+<rect x="550" y="541" width="20" height="14" rx="2" fill="#D6CDEA" stroke="#4F8A4A" stroke-width="2"/>
+<text x="578" y="548" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">Private</text>
+<text x="550" y="574" dominant-baseline="central" style="font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;fill:#3A2A22">68 × 56 m</text>
+</svg>
+<p id="note" style="font-size:14px;line-height:1.6;color:var(--text-primary);margin:10px 0 6px"></p>
+<div id="chips" style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px"></div>
+<p style="font-size:12px;color:var(--text-secondary);margin:8px 0 0">Shaded wedges: what each villager sees walking-distance (7 m, 130°). Sneaking cuts it to 4 m. Letters: P Nana Pell, J Juno, H Hollis, W Wren, C Crump.</p>
+<script>
+const D = {"S": 9.0, "OX": 340, "OY": 268, "blocks": {"Morning": {"Pell": [0, 9.9, 180], "Juno": [0, 8.2, 0], "Crump": [24, -3.6, 180], "Hollis": [-20, -13, 0], "Wren": [14.6, 16.4, 220]}, "Midday": {"Pell": [0, 9.9, 180], "Juno": [-15, 1.6, 180], "Crump": [-15, -0.6, 0], "Hollis": [1.5, 0.4, 180], "Wren": [1.5, -2.4, 0]}, "Afternoon": {"Pell": [16.6, 21.0, 45], "Hollis": [19.4, 21.0, 315], "Wren": [18, 23.4, 180], "Juno": [-15, 1.6, 180], "Crump": [0.1, -1.0, 90]}, "Evening": {"Pell": [1.5, 0.6, 180], "Juno": [-0.1, -1.0, 90], "Hollis": [3.1, -1.0, 270], "Wren": [1.5, -2.6, 0], "Crump": [19.6, 2.5, 270]}}, "posts": {"P1": [-11.2, -2.8], "P2": [-2.0, -6.4], "P3": [12.6, 13.6]}};
+const NOTES = {"Morning": "M1 bakery door: Nana Pell and Juno grumble about Crump's rent, which teaches the goal. Crump counts rent alone on his back terrace (H4), watching the kitchen garden. The green is empty, so P2 is safe.", "Midday": "M2 tea garden: Crump tells Juno about his wig (H6, hear it from under the chestnut). M3 well: Hollis and Wren. The manor is empty, so this is the time for the frog (H2).", "Afternoon": "M4 shrine bell: Pell, Hollis and Wren, both exaggerators together, so a whisper here grows. Crump is alone at the well, losing his hat (H5). Shrine walkers pass P3.", "Evening": "M3 green: everyone except Crump. A poster on P2 is read by four people tonight. Crump watches the green from his front steps, so the kitchen garden is safe again."};
+const COL = {Pell:"#C0662B", Juno:"#2F7F8F", Hollis:"#8A6B2E", Wren:"#4C6FB0", Crump:"#7B3F8C"};
+const P = (x,z) => [D.OX + D.S*x, D.OY - D.S*z];
+const ns = "http://www.w3.org/2000/svg";
+const R = 7*D.S, HALF = 65;
+function status(px,pz,b){ let near=[],seen=[]; for (const [n,[x,z,f]] of Object.entries(D.blocks[b])) {
+  const dx=px-x, dz=pz-z, dist=Math.hypot(dx,dz); if (dist>7) continue; near.push(n);
+  const fx=Math.sin(f*Math.PI/180), fz=Math.cos(f*Math.PI/180);
+  const a=Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/Math.max(dist,1e-6))))*180/Math.PI; if (a<=HALF) seen.push(n); }
+  return [near,seen]; }
+function show(b){
+  const g=document.getElementById("people"); g.innerHTML="";
+  for (const [n,[x,z,f]] of Object.entries(D.blocks[b])) {
+    const [cx,cy]=P(x,z), a1=(f-HALF)*Math.PI/180, a2=(f+HALF)*Math.PI/180;
+    const p=document.createElementNS(ns,"path");
+    p.setAttribute("d",`M${cx} ${cy}L${cx+R*Math.sin(a1)} ${cy-R*Math.cos(a1)}A${R} ${R} 0 0 1 ${cx+R*Math.sin(a2)} ${cy-R*Math.cos(a2)}Z`);
+    p.setAttribute("fill",COL[n]); p.setAttribute("opacity","0.22"); g.appendChild(p);
+  }
+  for (const [n,[x,z,f]] of Object.entries(D.blocks[b])) {
+    const [cx,cy]=P(x,z);
+    const c=document.createElementNS(ns,"circle"); c.setAttribute("cx",cx); c.setAttribute("cy",cy); c.setAttribute("r",8);
+    c.setAttribute("fill",COL[n]); c.setAttribute("stroke","#FFFFFF"); c.setAttribute("stroke-width","1.5"); g.appendChild(c);
+    const t=document.createElementNS(ns,"text"); t.setAttribute("x",cx); t.setAttribute("y",cy); t.setAttribute("text-anchor","middle");
+    t.setAttribute("dominant-baseline","central"); t.setAttribute("style","font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;fill:#FFFFFF");
+    t.textContent=n[0]; g.appendChild(t);
+  }
+  document.getElementById("note").textContent=NOTES[b];
+  const chips=document.getElementById("chips"); chips.innerHTML="";
+  for (const [k,[x,z]] of Object.entries(D.posts)) {
+    const [near,seen]=status(x,z,b);
+    const [bg,fg,word] = seen.length ? ["var(--bg-danger)","var(--text-danger)","in sight of "+seen.join(", ")]
+      : near.length ? ["var(--bg-warning)","var(--text-warning)","risky, "+near.join(", ")+" nearby"] : ["var(--bg-success)","var(--text-success)","quiet"];
+    const s=document.createElement("span"); s.style.cssText=`background:${bg};color:${fg};padding:3px 10px;border-radius:var(--radius)`;
+    s.textContent=`${k}: ${word}`; chips.appendChild(s);
+  }
+  document.querySelectorAll("#blocks button").forEach(btn=>{ const on=btn.dataset.b===b;
+    btn.style.background=on?"var(--bg-accent)":"transparent"; btn.style.color=on?"var(--text-accent)":"var(--text-primary)";
+    btn.setAttribute("aria-pressed", on); });
+}
+const bar=document.getElementById("blocks");
+for (const b of Object.keys(D.blocks)) { const btn=document.createElement("button"); btn.dataset.b=b; btn.textContent=b;
+  btn.style.cssText="border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 14px;font-size:14px;cursor:pointer";
+  btn.onclick=()=>show(b); bar.appendChild(btn); }
+show("Morning");
+</script>
+<p style="font-size:12px;color:var(--text-secondary)">Generated from docs/slice_map.py. Design: docs/MAP-SLICE.md.</p>
+</body></html>

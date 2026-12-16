@@ -43,6 +43,55 @@ namespace SoTheySay.Gossip.Tests
             CollectionAssert.DoesNotContain(dawn.BecameTrue, "crump:hat_cursed");
         }
 
+        /// <summary>
+        /// Lazy play fails: no single whisper or poster, to anyone, anywhere, at any time of day,
+        /// makes any of Crump's lies come true overnight on its own.
+        /// </summary>
+        [Test]
+        public void NoSingleActionLandsALie()
+        {
+            string[] villagers = { "pell", "juno", "crump", "hollis", "wren" };
+            string[] places = { "bakery", "tea", "well", "manor", "shrine", "fields" };
+            var landed = new List<string>();
+            foreach (string key in new[] { "manor:haunted", "manor:sinking", "crump:hat_cursed", "crump:moustache_wig", "crump:fairy_gold" })
+            {
+                string subject = key.Split(':')[0], claim = key.Split(':')[1];
+                for (int block = 0; block < DayRunner.Blocks; block++)
+                {
+                    foreach (string v in villagers)
+                    {
+                        var sim = new GossipSim(SliceVillage.Create());
+                        DayRunner.RunDay(sim, new[] { PipAction.Whisper(block, v, subject, claim) });
+                        if (sim.IsTrue(key)) landed.Add($"whisper {v} in block {block}: {key}");
+                    }
+                    foreach (string p in places)
+                    {
+                        var sim = new GossipSim(SliceVillage.Create());
+                        DayRunner.RunDay(sim, new[] { PipAction.Evidence(block, p, subject, claim) });
+                        if (sim.IsTrue(key)) landed.Add($"poster at {p} in block {block}: {key}");
+                    }
+                }
+            }
+            CollectionAssert.IsEmpty(landed);
+        }
+
+        /// <summary>
+        /// The first-timer's morning from docs/MAP-SLICE.md section 8: post the haunted manor on the
+        /// green's board while it's empty, and tell Juno at the bakery door. That lands on day one.
+        /// </summary>
+        [Test]
+        public void TheFirstMorningPlanLands()
+        {
+            var sim = new GossipSim(SliceVillage.Create());
+            var dawn = DayRunner.RunDay(sim, new[]
+            {
+                PipAction.Evidence(Morning, "well", "manor", "haunted"),
+                PipAction.Whisper(Morning, "juno", "manor", "haunted"),
+            });
+            Describe(sim, "manor:haunted");
+            CollectionAssert.Contains(dawn.BecameTrue, "manor:haunted");
+        }
+
         [Test]
         public void DoingTheWorkLandsALieOnDayOne()
         {

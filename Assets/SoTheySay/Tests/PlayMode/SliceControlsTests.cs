@@ -13,7 +13,7 @@ namespace SoTheySay.Slice.Tests
     /// <summary>
     /// Drives the slice with a simulated keyboard, the way a player does: walk to the laundry
     /// basket and press E, walk up to Juno, press E, pick a lie with A/D, press E to whisper;
-    /// then hold E at the noticeboard to pin a poster.
+    /// then hold E at the green's poster board to pin a poster.
     /// </summary>
     public class SliceControlsTests : InputTestFixture
     {
@@ -71,10 +71,11 @@ namespace SoTheySay.Slice.Tests
             // A second lie, so choosing matters.
             d.Unlock("well:blessed", Vector3.zero);
 
-            // Juno at the tea stall: E opens the notebook, D moves to the next lie, A back, E whispers.
+            // Juno at the bakery door: E opens the notebook, D moves to the next lie, A back, E whispers.
+            // (Stand at her side, not between her and Nana Pell.)
             var juno = d.Agent("juno");
             yield return new WaitUntil(() => juno.Arrived);
-            Teleport(juno.transform.position + juno.transform.forward * 1.0f, juno.transform.position);
+            Teleport(juno.transform.position + juno.transform.right * 1.0f, juno.transform.position);
             yield return null;
             Assert.AreEqual("whisper", pip.PromptIcon);
             yield return Tap(kb.eKey);
@@ -98,10 +99,10 @@ namespace SoTheySay.Slice.Tests
             yield return Tap(kb.qKey);
             Assert.AreEqual(PipInteractor.Mode.None, pip.MenuMode);
 
-            // The noticeboard, with nobody looking: E opens the menu, then hold E to pin the poster.
+            // The green's board, with nobody looking: E opens the menu, then hold E to pin the poster.
             foreach (var a in d.Agents.Values) a.gameObject.SetActive(false); // the village looks away
-            var board = d.Spot("noticeboard");
-            Teleport(board.transform.position + new Vector3(0, 0, -1.0f), board.transform.position);
+            var board = d.Spot("green_board");
+            Teleport(board.transform.position - board.transform.forward * 1.0f, board.transform.position);
             yield return null;
             Assert.AreEqual("plant", pip.PromptIcon);
             yield return Tap(kb.eKey);
@@ -120,7 +121,7 @@ namespace SoTheySay.Slice.Tests
             yield return Load();
             var cc = pip.GetComponent<CharacterController>();
 
-            // Sneaking (C) crouches Pip below the 0.95 m hedges.
+            // Sneaking (C) crouches Pip below the 0.95 m hedges along the road.
             Teleport(new Vector3(-5.5f, 0, 0), new Vector3(-9f, 0, 0));
             yield return new WaitForSeconds(0.3f);
             Press(kb.cKey);
@@ -131,14 +132,14 @@ namespace SoTheySay.Slice.Tests
             yield return new WaitForSeconds(0.3f);
             Assert.IsFalse(pip.controller.Sneaking);
 
-            // Facing the west hedge: Space vaults over it to the far side.
-            Teleport(new Vector3(-6.75f, 0.05f, 0), new Vector3(-9f, 0, 0));
+            // Facing the road's west hedge from outside: Space vaults over it into the lane.
+            Teleport(new Vector3(-3.65f, 0.05f, -13f), new Vector3(0f, 0, -13f));
             yield return new WaitForSeconds(0.4f);
             yield return Tap(kb.spaceKey);
             Assert.IsTrue(pip.controller.Climbing, "Space at a low hedge starts a vault");
             yield return new WaitForSeconds(1f);
             Assert.IsFalse(pip.controller.Climbing);
-            Assert.Less(pip.transform.position.x, -8.0f, "Pip landed on the far side");
+            Assert.Greater(pip.transform.position.x, -2.0f, "Pip landed on the far side");
         }
     }
 }

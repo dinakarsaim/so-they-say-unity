@@ -26,7 +26,7 @@ namespace SoTheySay.Gossip
 
         // ------------------------------------------------------------------ believing
         /// <summary>Belief gained from one hearing = (HearBase + HearTrust * trust) * modifiers.</summary>
-        public const float HearBase = 0.18f;
+        public const float HearBase = 0.10f;
         public const float HearTrust = 0.32f;
         public const float HearMax = 0.9f;
         /// <summary>People are only as convincing as they are convinced: a teller who barely
@@ -47,8 +47,10 @@ namespace SoTheySay.Gossip
 
         // ------------------------------------------------------------------ evidence
         /// <summary>Belief gained from seeing planted evidence. Sceptics count it fully:
-        /// seeing is believing, which makes evidence the way to reach them.</summary>
-        public const float EvidenceStrength = 0.4f;
+        /// seeing is believing, which makes evidence the way to reach them. Lowered from 0.4 (and
+        /// HearBase from 0.18) for the v0.10 map, where a meeting every block (and the evening
+        /// gathering of four) means more conversations: no single action may land a lie alone.</summary>
+        public const float EvidenceStrength = 0.3f;
 
         // ------------------------------------------------------------------ trust
         public const float DefaultTrust = 0.5f;

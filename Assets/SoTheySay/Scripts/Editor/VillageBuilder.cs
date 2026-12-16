@@ -222,10 +222,8 @@ namespace SoTheySay.EditorTools
                 k.Put(g, "RoofSlab", k.Box(2.3f, 0.1f, 0.95f, 0.04f), "roofDark",
                     new Vector3(0, 2.2f, side * 0.36f), new Vector3(side * 34f, 0, 0));
             k.Put(g, "RoofRidge", k.Cyl(0.07f, 2.34f, 0.03f, 10), "roofDark", new Vector3(-1.17f, 2.5f, 0), new Vector3(0, 0, -90));
-            var col = g.gameObject.AddComponent<CapsuleCollider>();
-            col.center = new Vector3(0, 1f, 0);
-            col.radius = 0.95f;
-            col.height = 2f;
+            // Only the stone wall is solid (0.9 m): people see over it, and a crouched Pip hides behind it.
+            ArtKit.Solid(g, new Vector3(0, 0.45f, 0), new Vector3(1.7f, 0.9f, 1.7f));
             return g;
         }
 

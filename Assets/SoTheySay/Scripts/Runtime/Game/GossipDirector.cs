@@ -50,13 +50,32 @@ namespace SoTheySay.Game
         public DawnReport LastReport { get; private set; }
         public bool Won { get; private set; }
         public readonly List<string> Unlocked = new();
+        /// <summary>True once Pip knows what to do: Crump's reasons to stay are on the HUD.</summary>
+        public bool GoalKnown { get; private set; }
+        /// <summary>How often Pip has used each lie (whispered or posted); the HUD labels a lie in
+        /// words until it's been used twice.</summary>
+        public readonly Dictionary<string, int> Uses = new();
+        /// <summary>True while Pip is being walked home or shooed out (input is frozen).</summary>
+        public bool PipEscorted { get; private set; }
         public IReadOnlyDictionary<string, VillagerAgent> Agents => agents;
         public IReadOnlyList<ClueSource> Clues => clues;
 
         /// <summary>Something for the HUD to pop up: an icon, and optionally a lie's doodle.</summary>
         public event Action<string, string> Toast;
+        /// <summary>A first-time moment: the HUD shows one line in Pip's handwriting.</summary>
+        public event Action<string> Caption;
 
         public void RaiseToast(string icon, string key) => Toast?.Invoke(icon, key);
+
+        readonly HashSet<string> captioned = new();
+
+        /// <summary>Shows a first-time caption once per playthrough.</summary>
+        public void FirstTime(string id)
+        {
+            if (captioned.Add(id)) Caption?.Invoke(id);
+        }
+
+        public bool HasSeen(string id) => captioned.Contains(id);
 
         readonly Dictionary<string, VillagerAgent> agents = new();
         readonly Dictionary<string, Place> places = new();
@@ -64,7 +83,9 @@ namespace SoTheySay.Game
         readonly List<EvidenceSpot> spots = new();
         readonly HashSet<string> chatted = new();
         readonly Dictionary<ClueSource, DoodleCard> clueSigns = new();
-        float evidenceTimer;
+        readonly Dictionary<EvidenceSpot, DoodleCard> spotSigns = new();
+        readonly List<PrivateGround> grounds = new();
+        float evidenceTimer, trespassTimer;
 
         void Awake()
         {
@@ -73,6 +94,7 @@ namespace SoTheySay.Game
             foreach (var p in FindObjectsByType<Place>(FindObjectsInactive.Exclude)) places[p.id] = p;
             clues.AddRange(FindObjectsByType<ClueSource>(FindObjectsInactive.Exclude));
             spots.AddRange(FindObjectsByType<EvidenceSpot>(FindObjectsInactive.Exclude));
+            grounds.AddRange(FindObjectsByType<PrivateGround>(FindObjectsInactive.Exclude));
             if (pipController == null && pip != null) pipController = pip.GetComponent<PipController>();
         }
 
@@ -80,6 +102,7 @@ namespace SoTheySay.Game
         {
             BeginBlock(0, true);
             RefreshAll();
+            FirstTime("start");
         }
 
         void Update()
@@ -100,6 +123,15 @@ namespace SoTheySay.Game
 
             StartChats();
             UpdateClues(Time.deltaTime);
+            UpdateSpotSigns();
+            trespassTimer -= Time.deltaTime;
+            if (trespassTimer <= 0f)
+            {
+                trespassTimer = 0.2f;
+                CheckTrespass();
+            }
+            // Pip learns the goal by eavesdropping at the bakery door; if that's missed, by midday.
+            if (!GoalKnown && Block >= 1) RevealGoal();
             evidenceTimer -= Time.deltaTime;
             if (evidenceTimer <= 0f)
             {
@@ -121,10 +153,23 @@ namespace SoTheySay.Game
                 for (int i = 0; i < kv.Value.Count; i++)
                 {
                     if (!agents.TryGetValue(kv.Value[i], out var agent) || agent.Gone) continue;
-                    if (teleport) agent.PlaceAt(place, i);
-                    else agent.GoTo(place, i, paths);
+                    if (teleport) agent.PlaceAt(place, i, block);
+                    else agent.GoTo(place, i, paths, block: block);
                 }
+                // A meeting is announced by its sound, so the player learns the clock by ear.
+                if (kv.Value.Count >= 2 && place.tells != null && block < place.tells.Length && !string.IsNullOrEmpty(place.tells[block]))
+                    StartCoroutine(TellWhenMet(place, block));
             }
+        }
+
+        /// <summary>Plays a place's tell once the first two villagers have arrived (or after a while).</summary>
+        IEnumerator TellWhenMet(Place place, int block)
+        {
+            float end = Time.time + BlockLength * 0.5f;
+            while (Time.time < end && Block == block &&
+                   agents.Values.Count(a => !a.Gone && a.Destination == place && a.Arrived) < 2)
+                yield return null;
+            if (Block == block) Tells.Play(place.tells[block], place.transform.position);
         }
 
         void StartChats()
@@ -226,11 +271,12 @@ namespace SoTheySay.Game
         {
             int colon = key.IndexOf(':');
             var result = Sim.Whisper(agent.id, key.Substring(0, colon), key.Substring(colon + 1));
-            agent.LookAtTarget(pip);
+            agent.LookAtTarget(pip, 3f);
             switch (result)
             {
                 case WhisperResult.Ok:
                     ShowHop(Sim.Hops[Sim.Hops.Count - 1]);
+                    Used(key);
                     break;
                 case WhisperResult.Contradiction:
                     PipCaughtBy(agent);
@@ -261,10 +307,16 @@ namespace SoTheySay.Game
             return null;
         }
 
+        void Used(string key) => Uses[key] = (Uses.TryGetValue(key, out int n) ? n : 0) + 1;
+
+        /// <summary>
+        /// Pip was caught at mischief: the villager now thinks Pip's up to something (and will say
+        /// so), and walks Pip home to the back yard. The day carries on: no restart.
+        /// </summary>
         public void PipCaughtBy(VillagerAgent agent)
         {
             Sim.CatchPip(agent.id);
-            agent.LookAtTarget(pip);
+            agent.LookAtTarget(pip, 4f);
             agent.React(agent.suspiciousFace, 3f);
             if (doodles != null)
             {
@@ -274,13 +326,87 @@ namespace SoTheySay.Game
             }
             foreach (var other in agents.Values)
                 if (other != agent && !other.Gone && Vector3.Distance(other.transform.position, agent.transform.position) < 6f)
-                    other.LookAtTarget(pip);
+                    other.LookAtTarget(pip, 3f);
             Toast?.Invoke("caught", Sim.PipRumourKey);
             RefreshBeliefs(agent);
+            if (pipHome != null) StartCoroutine(Escort(pipHome, 1.6f));
+        }
+
+        /// <summary>Freezes Pip, fades out, puts Pip somewhere, fades back in.</summary>
+        IEnumerator Escort(Transform to, float pause)
+        {
+            if (PipEscorted || pip == null) yield break;
+            PipEscorted = true;
+            if (pipController != null) pipController.Frozen = true;
+            yield return new WaitForSeconds(pause);
+            for (float t = 0; t < 1f; t += Time.deltaTime / 0.4f) { Fade = Mathf.Max(Fade, t); yield return null; }
+            Fade = 1f;
+            MovePip(to);
+            yield return new WaitForSeconds(0.25f);
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / 0.4f) { Fade = t; yield return null; }
+            Fade = 0f;
+            if (pipController != null && !InDawn) pipController.Frozen = false;
+            PipEscorted = false;
+        }
+
+        void MovePip(Transform to)
+        {
+            var cc = pip.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            pip.position = to.position;
+            pip.rotation = to.rotation;
+            if (cc != null) cc.enabled = true;
+        }
+
+        // ------------------------------------------------------------------ private grounds
+
+        void CheckTrespass()
+        {
+            if (pip == null || PipEscorted) return;
+            bool sneaking = pipController != null && pipController.Sneaking;
+            Vector3 head = pip.position + Vector3.up * (sneaking ? 0.6f : 1.0f);
+            foreach (PrivateGround g in grounds)
+            {
+                if (!g.Contains(pip.position)) continue;
+                FirstTime("private");
+                if (!agents.TryGetValue(g.owner, out var owner) || owner.Gone) continue;
+                if (!Awareness.Sees(owner.transform, owner.eyeHeight, head, sneaking)) continue;
+                ShooedOut(g, owner);
+                return;
+            }
+        }
+
+        /// <summary>The owner spots Pip in their grounds: a shout, out of the gate, and they guard it.</summary>
+        void ShooedOut(PrivateGround g, VillagerAgent owner)
+        {
+            owner.LookAtTarget(pip, 2f);
+            owner.React(owner.suspiciousFace, 3f);
+            if (doodles != null)
+            {
+                var bang = DoodleCard.Create(doodles.cardMaterial, doodles.Icon("caught"), null, 0.6f);
+                bang.Follow(owner.transform, Vector3.up * (owner.headTop + 0.4f));
+                Destroy(bang.gameObject, 2f);
+            }
+            Toast?.Invoke("shoo", null);
+            if (g.throwOut != null) StartCoroutine(Escort(g.throwOut, 1.0f));
+            if (g.gateWatch != null && owner.Destination != null)
+                owner.GoToPoint(owner.Destination, g.gateWatch.position, g.gateWatch.rotation, paths, hurry: true);
+        }
+
+        // ------------------------------------------------------------------ the goal
+
+        /// <summary>Pip learns why Crump won't leave: his three reasons to stay appear on the HUD.</summary>
+        public void RevealGoal()
+        {
+            if (GoalKnown) return;
+            GoalKnown = true;
+            Toast?.Invoke("goal", null);
+            FirstTime("goal");
         }
 
         public void PlantEvidence(EvidenceSpot spot, string key)
         {
+            Used(key);
             if (spot.Poster != null) Destroy(spot.Poster.gameObject);
             spot.Planted = key;
             if (doodles != null)
@@ -335,6 +461,8 @@ namespace SoTheySay.Game
             {
                 if (!agents.TryGetValue(id, out var a) || a.Gone) return false;
                 if (!string.IsNullOrEmpty(clue.place) && (a.Destination == null || a.Destination.id != clue.place || !a.Arrived)) return false;
+                // They have to actually be here (not, say, guarding the gate across the garden).
+                if (!string.IsNullOrEmpty(clue.place) && Flat(a.transform.position - clue.transform.position) > clue.radius + 2.5f) return false;
             }
             return true;
         }
@@ -350,12 +478,14 @@ namespace SoTheySay.Game
                 if (clue.kind == ClueSource.ClueKind.Pickup)
                 {
                     Signpost(clue, !clue.Found && dist < 15f);
+                    if (!clue.Found && dist < 6f) FirstTime("pickup");
                     continue;
                 }
                 bool active = ClueActive(clue);
                 Signpost(clue, active && dist < 15f);
                 if (!active) { clue.Progress = 0f; continue; }
 
+                if (dist < 9f) FirstTime(clue.kind == ClueSource.ClueKind.Eavesdrop ? "listen" : "eye");
                 bool listening = dist <= clue.radius;
                 if (listening && clue.kind == ClueSource.ClueKind.Eavesdrop)
                 {
@@ -376,7 +506,32 @@ namespace SoTheySay.Game
             clue.Progress = clue.secondsNeeded;
             Signpost(clue, false);
             if (clue.item != null) clue.item.SetActive(false);
+            if (clue.reveals == "goal") RevealGoal();
             Unlock(clue.unlocks, from);
+        }
+
+        /// <summary>A red pin over each empty poster spot nearby, so the player knows where posters go.</summary>
+        void UpdateSpotSigns()
+        {
+            if (pip == null || doodles == null) return;
+            foreach (EvidenceSpot spot in spots)
+            {
+                float dist = Flat(pip.position - spot.transform.position);
+                bool show = string.IsNullOrEmpty(spot.Planted) && dist < 14f;
+                spotSigns.TryGetValue(spot, out var sign);
+                if (show && sign == null)
+                {
+                    sign = DoodleCard.Create(doodles.cardMaterial, doodles.Icon("plant"), null, 0.45f);
+                    sign.transform.position = spot.PosterPosition + Vector3.up * 1.2f;
+                    spotSigns[spot] = sign;
+                }
+                else if (!show && sign != null)
+                {
+                    Destroy(sign.gameObject);
+                    spotSigns.Remove(spot);
+                }
+                if (show && dist < 7f) FirstTime("plant");
+            }
         }
 
         void Signpost(ClueSource clue, bool show)
@@ -485,6 +640,9 @@ namespace SoTheySay.Game
 
         /// <summary>Jump the clock to the start of a block (villagers walk there as usual).</summary>
         public void SkipToBlock(int block) => DayTime = Mathf.Clamp(block, 0, DayRunner.Blocks) * BlockLength + 0.01f;
+
+        public IReadOnlyList<EvidenceSpot> Spots => spots;
+        public IReadOnlyList<PrivateGround> Grounds => grounds;
 
         public VillagerAgent Agent(string id) => agents.TryGetValue(id, out var a) ? a : null;
         public Place PlaceById(string id) => places.TryGetValue(id, out var p) ? p : null;

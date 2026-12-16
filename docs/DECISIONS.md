@@ -3,6 +3,29 @@
 Newest first. Each entry: what was decided, and why. Reopen one only with a new reason.
 
 ## 2026-12-17
+**The slice map from docs/MAP-SLICE.md, approved and built (v0.10).** A hub-and-spoke village,
+a private manor, a back-lane ring for Pip, timed meetings with sounds, three poster spots with
+quiet times, hiding spots by every meeting.
+*Why:* the user's playtest of v0.9: the board was always watched, sneaking and the world
+weren't designed, and the icons were confusing.
+
+**Tuning: `HearBase` 0.18 → 0.10, `EvidenceStrength` 0.4 → 0.3.** *Why:* the new routines add
+meetings (morning and an evening gathering of four), and with the old numbers 44 single actions
+(one poster, or one whisper) landed a lie by dawn. Now none do; all five two-step plans and all
+three two-day routes still work. Guarded by `NoSingleActionLandsALie` and
+`TheFirstMorningPlanLands`.
+
+**Being seen in Crump's grounds is not "caught".** Crump shooes Pip out of the gate and guards
+it; no rumour about Pip. Getting caught at mischief walks Pip home and the day carries on.
+*Why:* failure must be cheap so players experiment (MAP-SLICE section 2).
+
+**A few words on screen after all:** a lie's name under its card until used twice, and one
+caption in Pip's voice per new thing. *Why:* the playtest found wordless icons confusing
+(MAP-SLICE section 10).
+
+**The well is solid only to 0.9 m.** People see over it and a crouched Pip hides behind it.
+*Why:* its old 2 m capsule blocked everyone's view of the green's board.
+
 
 **Measurements approved** (docs/METRICS.md) and applied.
 
