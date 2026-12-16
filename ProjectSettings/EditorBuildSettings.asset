@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/SoTheySay/Scenes/Slice.unity
+    guid: 4cfa53151cc444f4d868a9a74b31b874
+  - enabled: 1
     path: Assets/SoTheySay/Scenes/LookTest.unity
     guid: c28817bd3a40144398b49863eefe789a
   - enabled: 1

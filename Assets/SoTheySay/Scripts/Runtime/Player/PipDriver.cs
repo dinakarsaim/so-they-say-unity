@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SoTheySay.Player
 {
-    /// <summary>Feeds Pip's controller state (sneaking) into his procedural animation.</summary>
+    /// <summary>Feeds Pip's controller state (sneaking) into the procedural animation.</summary>
     public class PipDriver : MonoBehaviour
     {
         public PipController controller;

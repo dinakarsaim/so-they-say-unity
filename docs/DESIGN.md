@@ -144,6 +144,7 @@ The Godot prototype's gossip rules are the starting point, reworked to these pri
   (tells no one), Faithful (repeats exactly, trusted), Exaggerator (makes it bigger),
   Pessimist (makes it darker), Romantic (makes it a love story), Jealous (pins it on a rival).
 - **Ear** (how they believe): Gullible, Sceptic, Pious (anything supernatural), Level-headed.
+- Sceptics doubt talk but **believe their eyes**: evidence moves them fully.
 - These are **rules shown in the notebook** once learned, so the player can use them.
 
 ### 6.3 Twists are tools
@@ -166,6 +167,7 @@ The Godot prototype's gossip rules are the starting point, reworked to these pri
 - Every transformation is a **collectible** ("lies come true: 14/40").
 
 ### 6.5 Getting caught: the village gossips about Pip
+- Telling the same villager two opposite lies is a contradiction: they catch Pip on the spot.
 - A villager who catches Pip planting evidence or caught in a contradiction **starts a
   rumour about Pip** ("Pip's up to something", drawn as a doodle of Pip with crossed
   fingers). It spreads through the very same rules as Pip's lies.

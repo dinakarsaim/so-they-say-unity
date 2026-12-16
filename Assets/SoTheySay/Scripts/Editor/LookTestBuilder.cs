@@ -25,6 +25,7 @@ namespace SoTheySay.EditorTools
         [MenuItem("So They Say/Build look test")]
         public static void Build()
         {
+            ArtKit.Root = "Assets/SoTheySay/Generated";
             ArtKit.ResetFolders();
             var kit = new ArtKit();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -82,7 +83,7 @@ namespace SoTheySay.EditorTools
 
         // ------------------------------------------------------------------ light and air
 
-        static void SetUpLighting()
+        public static void SetUpLighting()
         {
             // Soft, cool-tinted shade: the shadows pick up the sky, the sun is warm.
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -153,7 +154,7 @@ namespace SoTheySay.EditorTools
             DynamicGI.UpdateEnvironment();
         }
 
-        static Camera MakeCamera(Transform pip)
+        public static Camera MakeCamera(Transform pip)
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = go.AddComponent<Camera>();
@@ -174,7 +175,8 @@ namespace SoTheySay.EditorTools
 
         // ------------------------------------------------------------------ the corner of the square
 
-        static void BuildWorld(ArtKit k, Transform world)
+        /// <param name="eastCottage">False in the slice, where Crump's manor stands east of the fence.</param>
+        public static void BuildWorld(ArtKit k, Transform world, bool eastCottage = true)
         {
             var v = new VillageBuilder(k);
 
@@ -220,7 +222,7 @@ namespace SoTheySay.EditorTools
                 roof = "roofPlum", trim = "fence", door = "doorBlue", doorX = 0.9f, ridgeAlongDepth = false,
                 windows = { new WindowSpec(-1.2f, 1.75f, 1.0f, 1.0f, shutters: true, flowers: true) },
             }, new Vector3(-10.6f, 0, 6.2f), -75f);
-            v.House(world, new HouseSpec
+            if (eastCottage) v.House(world, new HouseSpec
             {
                 name = "SageCottage", width = 5.0f, depth = 4.4f, wallHeight = 3.2f, roofRise = 2.3f, wall = "sage",
                 roof = "roofDark", trim = "timberLight", door = "doorRed", doorX = -1.0f,
@@ -253,7 +255,7 @@ namespace SoTheySay.EditorTools
             v.Fence(world, new Vector3(5.7f, 0, -4.4f), new Vector3(7.5f, 0, -3.7f));
             v.FlowerPatch(world, new Vector3(8.9f, 0, -1.8f), 1.0f, 26);
             v.FlowerPatch(world, new Vector3(8.6f, 0, 6.6f), 0.9f, 20);
-            v.Bush(world, new Vector3(9.2f, 0, 1.4f), 1.1f, true);
+            if (eastCottage) v.Bush(world, new Vector3(9.2f, 0, 1.4f), 1.1f, true);
             v.Bush(world, new Vector3(-8.6f, 0, 2.2f), 1.0f, true);
             v.Bush(world, new Vector3(-6.2f, 0, 9.6f), 1.2f, false);
             v.Bush(world, new Vector3(4.8f, 0, 9.4f), 0.9f, true);

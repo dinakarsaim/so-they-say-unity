@@ -1,6 +1,6 @@
 {
     "name": "SoTheySay.Runtime",
     "rootNamespace": "SoTheySay",
-    "references": ["Unity.InputSystem"],
+    "references": ["Unity.InputSystem", "SoTheySay.Gossip"],
     "autoReferenced": true
 }

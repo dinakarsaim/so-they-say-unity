@@ -3,10 +3,13 @@
     "rootNamespace": "SoTheySay.EditorTools",
     "references": [
         "SoTheySay.Runtime",
+        "SoTheySay.Gossip",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"
     ],
-    "includePlatforms": ["Editor"],
+    "includePlatforms": [
+        "Editor"
+    ],
     "autoReferenced": false
 }

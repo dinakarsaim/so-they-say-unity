@@ -1,0 +1,7 @@
+{
+    "name": "SoTheySay.Gossip",
+    "rootNamespace": "SoTheySay.Gossip",
+    "references": [],
+    "noEngineReferences": true,
+    "autoReferenced": true
+}

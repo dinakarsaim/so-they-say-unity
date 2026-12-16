@@ -77,17 +77,35 @@ The editor binary:
   Takes 1–2 minutes. Screenshots land in `Captures/` (git-ignored). Then check `Logs/batch.log` for
   `error CS`, `Exception` and `[LookTest]`, and **look at the PNGs** to judge changes.
 - **Screenshots only:** `-executeMethod SoTheySay.EditorTools.LookTestBuilder.CaptureOnly`.
-- **Tests:** none yet in Unity. Plan: Unity Test Framework edit-mode tests, run with
-  `-runTests -testPlatform EditMode -testResults <file>`. `com.unity.test-framework` is
-  only an indirect dependency so far; add it to `Packages/manifest.json` when tests arrive.
+- **Build the slice scene** (the game so far) and render stills to `Captures/Slice/`:
+  `-executeMethod SoTheySay.EditorTools.SliceBuilder.BuildAndCapture` (same form as above).
+  Rebuild it after changing any builder, character or doodle code.
+- **Tests** (edit mode, about 1–2 minutes; Unity must be closed):
+  ```bash
+  /Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/MacOS/Unity -batchmode \
+    -projectPath ~/Documents/SoTheySay-Unity -runTests -testPlatform EditMode \
+    -testResults <scratchpad>/results.xml -logFile <scratchpad>/test.log
+  ```
+  Exit code 0 means all passed. Read failures and test notes from the `test-case` elements
+  of the results XML (`result`, `failure/message`, `output`). Add `-testFilter <name>` to run
+  one test. **After changing any number in `Gossip/Tuning.cs`, run the tests and read the
+  `BalanceReport` output.**
+- **Play-mode tests** (the slice actually playing, about 1 minute): the same command with
+  `-testPlatform PlayMode`. They load `Slice`, play a day at speed, drive the keyboard, and
+  save `Captures/Slice/play_*.png`: **look at them**. `[SliceTest]` lines in the log show how
+  far the rumour got.
 
 ## Gotchas found so far
 - The first `Camera.Render()` in batch mode can show scrambled material colours; render a
   throwaway warm-up frame first (`LookTestShots` does).
 - SSAO is turned **off** in `Assets/Settings/PC_Renderer.asset`: its noise looked like grain
   on the soft shapes. MSAA is 4× in `PC_RPAsset.asset`.
-- `Assets/SoTheySay/Generated/` is **deleted and rebuilt** by the builder. Never hand-edit it;
-  change the builder scripts instead.
-- Batch mode can't show Play mode. Interactive behaviour (controls, camera, Crump reacting)
-  is only verified when the user presses Play.
+- `Assets/SoTheySay/Generated/` and `GeneratedSlice/` are **deleted and rebuilt** by their
+  builders. Never hand-edit them; change the builder scripts instead.
+- Play-mode tests check the rules and the controls, but not how it *feels*: camera, pacing,
+  readability and fun are only judged when the user presses Play.
+- Batch play-mode frames are very fast: a `CharacterController` with the default
+  `minMoveDistance` never lands. Keep it at 0 (PipController sets it).
+- A screenshot from a moved camera needs a frame first so the doodle cards turn to face it
+  (`SliceDayTests.ShotFrom`).
 - `StaticEditorFlags.OccluderStatic`/`OccludeeStatic` are obsolete in 6000.7; don't use them.

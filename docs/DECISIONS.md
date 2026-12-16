@@ -2,6 +2,45 @@
 
 Newest first. Each entry: what was decided, and why. Reopen one only with a new reason.
 
+## 2026-12-17
+
+**Measurements approved** (docs/METRICS.md) and applied.
+
+**Core loop in blockout (v0.9), from building and testing it:**
+- **Villagers walk a hand-placed waypoint graph** (`VillagePaths`), not NavMesh. *Why:* no
+  extra package, deterministic, easy to read in tests; enough for one square. Revisit for the
+  full village.
+- **One interact button does whatever's in reach** (villager → whisper, noticeboard → plant,
+  found thing → pick up). Planting is press, then **hold**, so it can't happen by accident
+  and leaves a moment to be seen.
+- **Ways to get caught:** being seen while pinning a poster; whispering about someone while
+  they can see Pip; telling one villager opposite lies. Being seen walking about is fine.
+- **Clues have three kinds:** find a thing (pick up), watch someone at a place (no need to
+  hide), eavesdrop (they clam up if they see Pip). You can only whisper lies you've found
+  grounds for. The slice has six.
+- **Villagers wear their beliefs**: a stack of doodle cards over their heads, big when they
+  believe it, small when they half do. Spreading is visible without words.
+- **Each scene builder owns its generated folder** (`Generated/` for the look test,
+  `GeneratedSlice/` for the slice), so rebuilding one never deletes the other's assets.
+- **The HUD is a placeholder** (IMGUI). The real UI comes with the art pass.
+
+**Gossip core rules (v0.8), from building and testing it:**
+- **The day has 4 blocks** (morning, midday, afternoon, evening). Routines say where each
+  villager is per block; in the 3D game they walk between them. Same rules headless and live.
+- **Sceptics believe their eyes:** evidence moves them fully while talk moves them at 60%.
+  It's a learnable rule, and it gives evidence a job.
+- **Whispers alone don't land a lie overnight**, even to everyone; the right first ear plus
+  evidence where a crowd gathers does. *Why:* evidence is the fast route and the risky one
+  (planting is how Pip gets caught), which makes for a real choice.
+- **Contradicting yourself is caught automatically:** telling the same villager two opposite
+  lies makes them start the rumour about Pip.
+- **Each of Crump's reasons has its own lies**, so one story plus its twist can't break two
+  reasons at once.
+- **The rumour about Pip never comes true** for now (open question: what if it did?).
+
+**Measurements proposed** (docs/METRICS.md, awaiting the user's OK). Key idea: Pip is
+kid-sized, and that's a power; being seen is fine, being seen *doing something* isn't.
+
 ## 2026-12-16
 
 **Design review accepted (all eight recommendations), on one condition: our own game,

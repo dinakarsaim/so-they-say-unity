@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoTheySay.Art;
 using SoTheySay.Characters;
+using SoTheySay.Game;
 using SoTheySay.Player;
 using UnityEngine;
 
@@ -106,6 +107,7 @@ namespace SoTheySay.EditorTools
             cc.center = new Vector3(0, 0.56f, 0);
             cc.stepOffset = 0.3f;
             cc.skinWidth = 0.03f;
+            cc.minMoveDistance = 0f;
 
             Transform visual = ArtKit.Group(root.transform, "Visual");
 
@@ -173,6 +175,8 @@ namespace SoTheySay.EditorTools
             bounce.rightFoot = feet[1];
             bounce.leftArm = arms[0];
             bounce.rightArm = arms[1];
+            bounce.crouchDepth = 0.4f; // a deep kid crouch: 1.2 m → about 0.72 m (docs/METRICS.md)
+            root.layer = 2;            // Ignore Raycast: head-room and climb checks mustn't hit Pip
             var driver = root.AddComponent<PipDriver>();
             driver.controller = controller;
             driver.bounce = bounce;
@@ -181,7 +185,9 @@ namespace SoTheySay.EditorTools
 
         // ------------------------------------------------------------------ Crump
 
-        public GameObject Crump(Transform parent, Vector3 pos, float yaw, Transform pip)
+        /// <param name="walks">True in the slice: Crump walks his routine as a VillagerAgent
+        /// instead of standing and watching (the look test).</param>
+        public GameObject Crump(Transform parent, Vector3 pos, float yaw, Transform pip, bool walks = false)
         {
             var root = new GameObject("Crump");
             root.transform.SetParent(parent, false);
@@ -250,10 +256,172 @@ namespace SoTheySay.EditorTools
             bounce.breathe = 0.018f;
             bounce.breatheRate = 1.4f;
 
+            if (walks)
+            {
+                var agent = root.AddComponent<VillagerAgent>();
+                agent.id = "crump";
+                agent.face = face;
+                agent.headTop = 2.3f;
+                agent.eyeHeight = 1.66f;
+                agent.calmFace = "smug";
+                agent.delightedFace = "smug";
+                agent.suspiciousFace = "suspicious";
+                agent.shockedFace = "shocked";
+                return root;
+            }
             var idle = root.AddComponent<VillagerIdle>();
             idle.pip = pip;
             idle.face = face;
             return root;
         }
+
+        // ------------------------------------------------------------------ the other villagers
+
+        public static readonly string[] VillagerMoods = { "calm", "suspicious", "shocked", "delighted" };
+
+        static Mood VillagerMood(string name) => name switch
+        {
+            "calm" => new Mood(name) { look = new Vector2(0.1f, 0.1f), mouth = Mouth.Smile },
+            "suspicious" => new Mood(name) { eyeOpen = 0.45f, look = new Vector2(0.7f, 0f), browTiltLeft = 14f, browTiltRight = -6f, mouth = Mouth.Flat },
+            "shocked" => new Mood(name) { eyeScale = 1.2f, pupilScale = 0.6f, browLift = 0.03f, mouth = Mouth.Oh },
+            _ => new Mood(name) { look = new Vector2(0f, 0.3f), browLift = 0.012f, browTiltLeft = -10f, browTiltRight = -10f, mouth = Mouth.Grin },
+        };
+
+        public enum Hair { Bun, StrawHat, Hood, Scarf }
+
+        /// <summary>A villager: who they are is in the colours, the silhouette and the hair or hat.</summary>
+        public class VillagerSpec
+        {
+            public string id;
+            public float height = 1.6f;   // to the top of the head
+            public float girth = 0.3f;
+            public string coat = "cream", coatDark = "timberLight", sleeves, apron;
+            public string hair = "crumpHair";
+            public Hair style = Hair.Bun;
+            public string hatColour = "flowerYellow";
+            public FaceLook look;
+        }
+
+        public GameObject Villager(Transform parent, VillagerSpec s, Vector3 pos, float yaw)
+        {
+            var root = new GameObject(char.ToUpper(s.id[0]) + s.id.Substring(1));
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = pos;
+            root.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            float h = s.height, g = s.girth;
+            float headR = 0.2f, headY = h - headR * 1.05f;
+            float shoulder = headY - headR * 0.95f;
+            var col = root.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0, h / 2f, 0);
+            col.radius = g + 0.04f;
+            col.height = h;
+
+            Transform visual = ArtKit.Group(root.transform, "Visual");
+            var legs = new Transform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1 : 1;
+                legs[i] = ArtKit.Group(visual, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(side * 0.1f, 0, 0));
+                k.Put(legs[i], "Leg", k.Cyl(0.06f, 0.4f, 0.03f, 12), "crumpGrey", Vector3.zero);
+                k.Put(legs[i], "Shoe", k.Blob(0.075f, 0.06f, 0.13f), "timber", new Vector3(0, 0.04f, 0.04f));
+            }
+
+            // A long coat or dress: a lathe from the hem up to the neck.
+            float hem = 0.22f;
+            k.Put(visual, "Coat", k.Mesh($"{s.id}Coat", () => MeshKit.Lathe(new List<Vector2>
+            {
+                new(0, hem), new(g * 0.98f, hem), new(g, hem + 0.05f), new(g * 0.92f, (hem + shoulder) * 0.45f),
+                new(g * 0.82f, shoulder - 0.2f), new(g * 0.62f, shoulder - 0.04f), new(g * 0.3f, shoulder + 0.03f), new(0, shoulder + 0.04f),
+            }, 26)), s.coat, Vector3.zero);
+            k.Put(visual, "Hem", k.Ring(g * 0.985f, 0.025f), s.coatDark, new Vector3(0, hem + 0.02f, 0));
+            if (s.apron != null)
+                k.Put(visual, "Apron", k.Box(g * 1.15f, (shoulder - hem) * 0.62f, 0.04f, 0.02f), s.apron,
+                    new Vector3(0, hem + (shoulder - hem) * 0.36f, g * 0.88f), new Vector3(-5, 0, 0));
+
+            var (_, face) = AddHead(visual, root, s.id, headR, new Vector3(1f, 1.02f, 1f), new Vector3(0, headY, 0.01f),
+                s.look, VillagerMoods, VillagerMood, 0);
+
+            switch (s.style)
+            {
+                case Hair.Bun:
+                    k.Put(visual, "Hair", k.Blob(headR * 1.04f, headR * 0.62f, headR * 1.02f), s.hair, new Vector3(0, headY + headR * 0.42f, -0.03f));
+                    k.Put(visual, "Bun", k.Blob(0.1f, 0.09f, 0.1f), s.hair, new Vector3(0, headY + headR * 1.0f, -0.08f));
+                    break;
+                case Hair.StrawHat:
+                    k.Put(visual, "Hair", k.Blob(headR * 1.03f, headR * 0.5f, headR * 1.02f), s.hair, new Vector3(0, headY + headR * 0.45f, -0.03f));
+                    k.Put(visual, "Brim", k.Cyl(0.34f, 0.03f, 0.012f, 26), s.hatColour, new Vector3(0, headY + headR * 0.62f, 0), new Vector3(-6, 0, 0));
+                    k.Put(visual, "Crown", k.Blob(0.15f, 0.11f, 0.15f), s.hatColour, new Vector3(0, headY + headR * 0.8f, -0.01f));
+                    k.Put(visual, "Band", k.Ring(0.14f, 0.018f), "awningRed", new Vector3(0, headY + headR * 0.74f, -0.01f));
+                    break;
+                case Hair.Hood:
+                {
+                    const float hoodR = 0.25f, opening = 0.17f;
+                    float reach = Mathf.Sqrt(hoodR * hoodR - opening * opening);
+                    k.Put(visual, "Hood", k.Mesh($"{s.id}Hood", () => MeshKit.OpenShell(hoodR, opening)), s.hatColour,
+                        new Vector3(0, headY + 0.02f, 0.13f - reach), new Vector3(90, 0, 0));
+                    k.Put(visual, "HoodRim", k.Ring(opening, 0.035f), s.hatColour, new Vector3(0, headY + 0.02f, 0.13f), new Vector3(90, 0, 0));
+                    break;
+                }
+                case Hair.Scarf:
+                    k.Put(visual, "Hair", k.Blob(headR * 1.05f, headR * 0.66f, headR * 1.04f), s.hair, new Vector3(0, headY + headR * 0.38f, -0.03f));
+                    k.Put(visual, "Headscarf", k.Ring(headR * 0.95f, 0.035f), s.hatColour, new Vector3(0, headY + headR * 0.55f, -0.02f), new Vector3(-20, 0, 0));
+                    k.Put(visual, "Knot", k.Blob(0.06f, 0.05f, 0.05f), s.hatColour, new Vector3(0, headY + headR * 0.55f, -headR * 1.0f));
+                    break;
+            }
+
+            var arms = new Transform[2];
+            float armLen = (shoulder - hem) * 0.62f;
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1 : 1;
+                arms[i] = ArtKit.Group(visual, side < 0 ? "LeftArm" : "RightArm", new Vector3(side * g * 0.78f, shoulder - 0.06f, 0));
+                arms[i].localRotation = Quaternion.Euler(4, 0, side * 16f);
+                k.Put(arms[i], "Sleeve", k.Cyl(0.06f, armLen, 0.03f, 12), s.sleeves ?? s.coat, new Vector3(0, -armLen, 0));
+                k.Put(arms[i], "Hand", k.Blob(0.055f, 0.06f, 0.055f), "skin", new Vector3(0, -armLen - 0.04f, 0));
+            }
+
+            var bounce = root.AddComponent<CharacterBounce>();
+            bounce.visual = visual;
+            bounce.leftFoot = legs[0];
+            bounce.rightFoot = legs[1];
+            bounce.leftArm = arms[0];
+            bounce.rightArm = arms[1];
+            bounce.strideLength = 0.36f;
+
+            var agent = root.AddComponent<VillagerAgent>();
+            agent.id = s.id;
+            agent.face = face;
+            agent.headTop = h + 0.12f;
+            agent.eyeHeight = headY + 0.03f;
+            return root;
+        }
+
+        public static VillagerSpec Nana() => new()
+        {
+            id = "pell", height = 1.5f, girth = 0.33f, coat = "pink", coatDark = "roofPlum", apron = "white", hair = "white",
+            style = Hair.Bun,
+            look = new FaceLook { skin = ArtKit.Hex("F2C9AE"), eyeSize = new Vector2(0.044f, 0.05f), blushStrength = 0.7f, hairColor = ArtKit.Hex("FAF7F2") },
+        };
+
+        public static VillagerSpec Juno() => new()
+        {
+            id = "juno", height = 1.66f, girth = 0.27f, coat = "shutterTeal", coatDark = "doorTeal", sleeves = "doorTeal", hair = "awningRed",
+            style = Hair.Scarf, hatColour = "flowerYellow",
+            look = new FaceLook { skin = ArtKit.Hex("E9B48F"), eyeSize = new Vector2(0.052f, 0.066f), lips = ArtKit.Hex("C45A4C") },
+        };
+
+        public static VillagerSpec Hollis() => new()
+        {
+            id = "hollis", height = 1.78f, girth = 0.31f, coat = "foliageDark", coatDark = "hedge", sleeves = "clothBlue", hair = "trunk",
+            style = Hair.StrawHat, hatColour = "flowerYellow",
+            look = new FaceLook { skin = ArtKit.Hex("E8B08A"), eyeSize = new Vector2(0.046f, 0.06f), freckles = true, bigNose = true, noseColor = ArtKit.Hex("E59A80") },
+        };
+
+        public static VillagerSpec Wren() => new()
+        {
+            id = "wren", height = 1.58f, girth = 0.26f, coat = "clothBlue", coatDark = "doorBlue", hair = "hairBrown",
+            style = Hair.Hood, hatColour = "clothYellow",
+            look = new FaceLook { skin = ArtKit.Hex("F6D2B8"), eyeSize = new Vector2(0.05f, 0.068f), pupilSize = 0.034f, blushStrength = 0.65f },
+        };
     }
 }

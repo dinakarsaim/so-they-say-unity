@@ -121,8 +121,11 @@ namespace SoTheySay.EditorTools
                 if (a <= 0) continue;
                 int i = y * size + x;
                 Color under = px[i];
+                // Over a transparent background the colour is taken as-is; alpha builds up.
+                float t = under.a > 0f ? a : 1f;
                 px[i] = new Color(
-                    Mathf.Lerp(under.r, col.r, a), Mathf.Lerp(under.g, col.g, a), Mathf.Lerp(under.b, col.b, a), 1f);
+                    Mathf.Lerp(under.r, col.r, t), Mathf.Lerp(under.g, col.g, t), Mathf.Lerp(under.b, col.b, t),
+                    under.a + a * (1f - under.a));
             }
         }
 

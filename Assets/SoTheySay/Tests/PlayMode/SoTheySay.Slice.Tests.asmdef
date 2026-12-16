@@ -1,0 +1,21 @@
+{
+    "name": "SoTheySay.Slice.Tests",
+    "rootNamespace": "SoTheySay.Slice.Tests",
+    "references": [
+        "SoTheySay.Runtime",
+        "SoTheySay.Gossip",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework"
+    ],
+    "includePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

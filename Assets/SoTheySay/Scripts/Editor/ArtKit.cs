@@ -13,7 +13,9 @@ namespace SoTheySay.EditorTools
     /// </summary>
     public class ArtKit
     {
-        public const string Root = "Assets/SoTheySay/Generated";
+        /// <summary>Where generated assets go. Each scene builder sets its own folder, so building
+        /// one scene never deletes another's assets.</summary>
+        public static string Root = "Assets/SoTheySay/Generated";
 
         /// <summary>Soft, warm storybook palette. Matte world, slightly glossier characters.</summary>
         public static readonly Dictionary<string, string> Palette = new()
@@ -61,8 +63,9 @@ namespace SoTheySay.EditorTools
         public static void ResetFolders()
         {
             if (AssetDatabase.IsValidFolder(Root)) AssetDatabase.DeleteAsset(Root);
-            AssetDatabase.CreateFolder("Assets/SoTheySay", "Generated");
-            foreach (string sub in new[] { "Meshes", "Materials", "Faces", "Lighting" })
+            int slash = Root.LastIndexOf('/');
+            AssetDatabase.CreateFolder(Root.Substring(0, slash), Root.Substring(slash + 1));
+            foreach (string sub in new[] { "Meshes", "Materials", "Faces", "Lighting", "Doodles" })
                 AssetDatabase.CreateFolder(Root, sub);
         }
 

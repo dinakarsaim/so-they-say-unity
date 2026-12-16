@@ -122,7 +122,7 @@ namespace SoTheySay.EditorTools
             File.WriteAllBytes(Path.Combine(OutDir, name + ".png"), sheet.EncodeToPNG());
         }
 
-        static Texture2D Render(Camera cam, int w, int h)
+        public static Texture2D Render(Camera cam, int w, int h)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
             cam.targetTexture = rt;

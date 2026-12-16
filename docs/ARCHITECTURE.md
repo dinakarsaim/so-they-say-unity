@@ -12,9 +12,19 @@ Assets/
       Runtime/            asmdef SoTheySay.Runtime (namespace SoTheySay.*), ships in the game
         Art/MeshKit.cs        soft shapes: RoundedBox, Lathe, Blob, RoundedCylinder, Torus,
                               Extrude, OpenShell, Head (sphere whose UVs project a face), Merge
-        Player/               PipController (movement numbers), FollowCamera, PipDriver
+        Player/               PipController (movement, climb/vault), PipInput (keyboard + pad),
+                              FollowCamera, PipDriver
+        Game/                 the live game; see "How the slice runs" below
         Characters/           CharacterBounce (procedural walk/squash/arms), FaceSwitcher
                               (expressions + blinking), VillagerIdle (look-test Crump)
+      Gossip/             asmdef SoTheySay.Gossip (no engine references): the village's mind
+        Tuning.cs             every gossip number
+        Definitions.cs        authored data types: claims (lies), villagers, reasons, the village
+        Model.cs              runtime state: Rumour, Villager, Hop, DawnReport, WhisperResult
+        Rules.cs              BeliefRules, TwistRules, Reasons: pure functions
+        GossipSim.cs          events in (whisper, chat, evidence, caught, dawn), state out
+        DayRunner.cs          plays whole days headlessly from routines (tests, reference)
+        SliceVillage.cs       the slice's villagers, routines and lie library (moves to data later)
       Editor/             asmdef SoTheySay.Editor (namespace SoTheySay.EditorTools), editor only
         ArtKit.cs             THE palette, materials, mesh cache, placement helpers
         VillageBuilder.cs     houses, well, hedges, fences, trees, props, cobbles, backdrop
@@ -22,8 +32,14 @@ Assets/
         FacePainter.cs        draws faces into textures (eyes, lids, brows, mouths, extras)
         LookTestBuilder.cs    lighting, post-processing, camera, the square's layout
         LookTestShots.cs      the screenshot tour (writes Captures/)
+        DoodlePainter.cs      Pip's doodles (lies, subjects, HUD icons) and the DoodleLibrary
+        SliceBuilder.cs       the slice scene: places, paths, villagers, clues, effects, director
+    Tests/EditMode/         asmdef SoTheySay.Gossip.Tests: RuleTests, StrategyTests (+ BalanceReport)
+    Tests/PlayMode/         asmdef SoTheySay.Slice.Tests: SliceDayTests, SliceControlsTests
     Scenes/LookTest.unity   generated; rebuilt by LookTestBuilder
-    Generated/              generated meshes, materials, faces, lighting; DELETED on every build
+    Scenes/Slice.unity      generated; rebuilt by SliceBuilder (first in the build settings)
+    Generated/              look-test meshes, materials, faces, lighting; DELETED on every build
+    GeneratedSlice/         the same for the slice, plus Doodles/; DELETED on every slice build
   Settings/                 URP assets from the template (PC_RPAsset, PC_Renderer, volume profiles)
 docs/                       design, status, decisions, this file
 ```
@@ -73,6 +89,60 @@ characters are built **facing +Z**. Pieces get simple box or capsule colliders.
   obvious.
 - C# style: `PascalCase` types and methods, `camelCase` fields and locals, 4-space indent.
 
+## The gossip core (as built, v0.8)
+`SoTheySay.Gossip` is pure C# with no Unity references, so it can't touch the scene and is
+fully covered by edit-mode tests. The 3D game will drive it with events and read state back:
+
+| The world tells it | It answers with |
+|---|---|
+| `Whisper(villager, subject, claim)`: Pip whispers in person | a `WhisperResult` (Ok, or why not: distrusts Pip, already told, contradiction → caught…) |
+| `Converse(a, b)`: two villagers chat | `Hop`s: who told whom what, twisted or not, belief before/after (drives the hopping doodles) |
+| `SeeEvidence(villager, subject, claim)` | a `Hop` |
+| `CatchPip(villager)`, `Doubt(villager, key, amount)` | the rumour about Pip spreads, or is shaken |
+| `Dawn()` | a `DawnReport`: what became true (transformations to show), reasons broken, who left |
+
+**Rules in one breath:**
+- A whisper plants 30% belief and makes the listener eager to tell it in their next 3 chats.
+- Villagers repeat stories they believe at least 45% (or are eager about): Gossips two per
+  chat, Secretive none, everyone else one, most juicy first. Ties break by key, so nothing is
+  random.
+- Hearing adds belief from trust, the teller's own conviction, the listener's Ear and how
+  they feel about the subject. Evidence adds 40%, and Sceptics count it fully.
+- Twisting voices always twist an original story, the same way every time; variants never
+  twist again.
+- At dawn, 60%+ of the village (not counting the subject) makes it true, permanently. Under
+  30% fades fast. Reasons to stay are checked; with two or more broken, outnumbering intact
+  ones, the villager leaves.
+- `DayRunner` splits a day into 4 blocks. In each block Pip acts, evidence is seen, then
+  everyone at the same place chats once with everyone else there.
+
+**Balance today** (`BalanceReport`, slice village, one lie about Crump on day one):
+whispers alone never land overnight, even to everyone; evidence alone doesn't either; the
+right first ear (Juno, the gossip) plus evidence where the afternoon crowd is does. Evidence
+is how a lie lands fast, and it's also how Pip gets caught.
+
+## How the slice runs (v0.9)
+`Runtime/Game/`, all in namespace `SoTheySay.Game`:
+
+| Script | Job |
+|---|---|
+| `GossipDirector` | Owns the `GossipSim`. Runs the clock (`dayLength` 600 s, 4 blocks), sends villagers to their routine's place each block, starts a chat once per pair per block when both have arrived (calls `Converse`), turns every `Hop` into a doodle flying to the listener, checks posters being seen, runs clues, and plays the dawn sequence. `normalSpeed` speeds everything up for tests. |
+| `VillagerAgent` | A villager's body: walks paths, chats, faces, the belief stack over the head, leaving. |
+| `Place` | A routine place (id matches the gossip data): stand points, a landmark (what transforms), a dawn viewpoint. |
+| `VillagePaths` | Waypoint graph with shortest paths. |
+| `Awareness` | Sight (130°, 7 m / 4 m sneaking, blocked by cover) and hearing, from METRICS. |
+| `PipInteractor` | The interact button: pick up, whisper menu, plant (hold). Catches Pip if the subject sees the whisper. |
+| `ClueSource` | Pick up / watch / eavesdrop; unlocks a lie key. |
+| `EvidenceSpot` | The noticeboard; holds a poster until dawn. |
+| `Transformations` | What each true lie does at dawn, plus the camera viewpoint to show it off. |
+| `DoodleCard`, `DoodleLibrary` | Billboard doodles that pop, wobble and fly; the generated textures. |
+| `SliceHud` | Placeholder IMGUI HUD. |
+
+Flow of a lie: find a clue → `Unlock` (card flies to Pip) → whisper (`Sim.Whisper`, card
+flies to the listener) → chats at places (`Sim.Converse`, cards hop head to head; twists
+show as a different doodle) → posters seen (`Sim.SeeEvidence`) → dawn (`Sim.Dawn`) →
+`Transformations.Apply` for each lie in `BecameTrue`.
+
 ## Porting the Godot prototype
 Source: `~/Documents/SoTheySay-history` (GDScript, Godot 4.8). **Port the ideas, not the
 numbers:** design v1.4 makes the rules predictable (no random twists or sharing), faster
@@ -82,19 +152,18 @@ DESIGN.md section 6. Read its
 
 | Godot | Unity target | Notes |
 |---|---|---|
-| `scripts/sim/balance.gd` | `Gossip/Balance.cs` | every tunable number |
-| `scripts/sim/content.gd` | data files + loader | villagers, places, relations, claims, traits |
-| `scripts/sim/model/*.gd` | `Gossip/Model/` | `Villager`, `Rumour`, `Story`, `Hop`, `Place` |
-| `scripts/sim/belief_rules.gd` | `Gossip/BeliefRules.cs` | pure static functions |
-| `scripts/sim/twist_rules.gd` | `Gossip/TwistRules.cs` | one twist maximum |
-| `scripts/sim/reasons.gd` | `Gossip/Reasons.cs` | reasons to stay, leaving |
-| `scripts/sim/routine.gd` | `Gossip/Routine.cs` | daily schedules |
-| `scripts/sim/pathing.gd` | replace with NavMesh in the 3D game | overhead-map pathing |
-| `scripts/sim/village_sim.gd` | `Gossip/VillageSim.cs` | ties the rules together over time; events instead of signals |
-| `scripts/sim/sim_driver.gd` | a MonoBehaviour that advances the sim | |
-| `scripts/game/npc/awareness.gd` | `Characters/Awareness.cs` | sight cone and hearing, pure |
-| `scripts/game/npc/dialogue.gd` | data | first conversation lines |
-| `tests/test_*.gd` | `Tests/EditMode/*.cs` | keep the strategy and balance tests |
+| `scripts/sim/balance.gd` | `Gossip/Tuning.cs` | **done** (numbers reworked) |
+| `scripts/sim/content.gd` | `Gossip/SliceVillage.cs`, later data files | **done** for the slice; comic lies |
+| `scripts/sim/model/*.gd` | `Gossip/Model.cs` | **done**; `Story` folded into `Rumour.Story` |
+| `scripts/sim/belief_rules.gd` | `Gossip/Rules.cs` `BeliefRules` | **done**; no chances, evidence added |
+| `scripts/sim/twist_rules.gd` | `Gossip/Rules.cs` `TwistRules` | **done**; twists always happen |
+| `scripts/sim/reasons.gd` | `Gossip/Rules.cs` `Reasons` | **done** |
+| `scripts/sim/routine.gd` | `VillagerDef.Routine` + `DayRunner` | **done** as 4 blocks a day; villagers walk them in 3D (`GossipDirector`) |
+| `scripts/sim/pathing.gd` | `Game/VillagePaths.cs` | **done** as a waypoint graph (not NavMesh, for now) |
+| `scripts/sim/village_sim.gd` | `Gossip/GossipSim.cs` | **done**; events in, state out; time lives in the game |
+| `scripts/sim/sim_driver.gd` | `Game/GossipDirector.cs` | **done** |
+| `scripts/game/npc/awareness.gd` | `Game/Awareness.cs` | **done**; numbers in docs/METRICS.md |
+| `tests/test_*.gd` | `Tests/EditMode/*.cs` | **done** for the rules: 31 tests |
 
 Godot's overhead-view prototype (`scripts/prototype/`, `scripts/world/`, `scripts/ui/`) and
 its art code (`charforge`, kits, shaders) are **not** to be ported.

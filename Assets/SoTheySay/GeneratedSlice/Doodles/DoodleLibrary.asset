@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b790748a3dcff4970a5abe4900f4226d, type: 3}
+  m_Name: DoodleLibrary
+  m_EditorClassIdentifier: SoTheySay.Runtime::SoTheySay.Game.DoodleLibrary
+  claims:
+  - id: haunted
+    texture: {fileID: 2800000, guid: 642ebb23971d94899a605dbc6f4b6e65, type: 3}
+  - id: sinking
+    texture: {fileID: 2800000, guid: 01358fe056afd4e59bfcbea24db6fb9b, type: 3}
+  - id: blessed
+    texture: {fileID: 2800000, guid: 3ccdc23a6157d4e87858b46b41dac55e, type: 3}
+  - id: cursed
+    texture: {fileID: 2800000, guid: 981158393c02c474cb1051de9a98427f, type: 3}
+  - id: hat_cursed
+    texture: {fileID: 2800000, guid: cdcf2ca73f49248e3baf75b30afac5bd, type: 3}
+  - id: moustache_wig
+    texture: {fileID: 2800000, guid: e1576e34239a24c6faaa080ec0cafbcb, type: 3}
+  - id: fairy_gold
+    texture: {fileID: 2800000, guid: fe4f808fc5daf4fb193864822b3e18ae, type: 3}
+  - id: lucky
+    texture: {fileID: 2800000, guid: 4edf64ac7dcd744dab12a85198bdce64, type: 3}
+  - id: in_love
+    texture: {fileID: 2800000, guid: 707d816c222c64f9cb6e5eb1c608b29c, type: 3}
+  - id: fibber
+    texture: {fileID: 2800000, guid: 23ad8bd260df3467f92762db8ba5fda9, type: 3}
+  subjects:
+  - id: crump
+    texture: {fileID: 2800000, guid: 2fc3086ece0fe42d8978532c450d548b, type: 3}
+  - id: manor
+    texture: {fileID: 2800000, guid: cf62be650fb59413bac6243863d5b956, type: 3}
+  - id: well
+    texture: {fileID: 2800000, guid: 0d29f4df39bc94112a7864800b02f1a0, type: 3}
+  - id: tea
+    texture: {fileID: 2800000, guid: 34b319a11764f4d4b9bbed0b04c30af3, type: 3}
+  - id: bakery
+    texture: {fileID: 2800000, guid: 6c84cb091334b4c0aab2bbd0c52f4155, type: 3}
+  - id: shrine
+    texture: {fileID: 2800000, guid: 21ca36f012aa5478aa27a69fd18cc359, type: 3}
+  - id: fields
+    texture: {fileID: 2800000, guid: ad3aa0e54c2014bebb8b20e2185fa490, type: 3}
+  - id: pip
+    texture: {fileID: 2800000, guid: 96f9be1e669e94f72aa1ed722264e1cd, type: 3}
+  - id: pell
+    texture: {fileID: 2800000, guid: 1e25d5866ffbd4ce98ccac9f9e26eb54, type: 3}
+  - id: juno
+    texture: {fileID: 2800000, guid: 2b643462d33e847e180b815679c34423, type: 3}
+  - id: hollis
+    texture: {fileID: 2800000, guid: 771c20d2862dd43669119c6033286bcb, type: 3}
+  - id: wren
+    texture: {fileID: 2800000, guid: 6bccfddbb750e40ca863759a8e14c208, type: 3}
+  icons:
+  - id: chat
+    texture: {fileID: 2800000, guid: f4228c57f7dec49f8921987fa1d686ce, type: 3}
+  - id: clock0
+    texture: {fileID: 2800000, guid: 1a4813568d4054cf1a9fbc0829f26e05, type: 3}
+  - id: clock1
+    texture: {fileID: 2800000, guid: 2699ec37fe0754e6a86f22038f0e3a50, type: 3}
+  - id: clock2
+    texture: {fileID: 2800000, guid: f3385e72460394e368ee9263590376af, type: 3}
+  - id: clock3
+    texture: {fileID: 2800000, guid: 018719670546b463e8a6684ff336c16a, type: 3}
+  - id: whisper
+    texture: {fileID: 2800000, guid: afd66f138d16c4eefbdfbf14fb50e487, type: 3}
+  - id: plant
+    texture: {fileID: 2800000, guid: bc91a840dac4d46f6a6a4536d17342a6, type: 3}
+  - id: pickup
+    texture: {fileID: 2800000, guid: 9fd7ec0c6462f4aa5a72eacec47fcaaa, type: 3}
+  - id: wait
+    texture: {fileID: 2800000, guid: 1f3c2f01f7c124ae7ad57bd5fbcd1be1, type: 3}
+  - id: unlock
+    texture: {fileID: 2800000, guid: cb6bdc76f47f84d11ae7f9a6e23ea322, type: 3}
+  - id: caught
+    texture: {fileID: 2800000, guid: e6acb2ffa7b6c4e0ab9123ed2fe43f47, type: 3}
+  - id: refuse
+    texture: {fileID: 2800000, guid: 50036f0114c804f358c899abf2ec080d, type: 3}
+  - id: already
+    texture: {fileID: 2800000, guid: 0c6a3d23fd08641c9b60752b80b32d5a, type: 3}
+  - id: listen
+    texture: {fileID: 2800000, guid: d775da2f406164df6b0ba811b20b9b62, type: 3}
+  - id: eye
+    texture: {fileID: 2800000, guid: a0887a7997e954cad83490a19cc7ed5c, type: 3}
+  - id: left
+    texture: {fileID: 2800000, guid: 76c3605102bf54a83a4ea7a3a6bf4ff4, type: 3}
+  - id: saved
+    texture: {fileID: 2800000, guid: f30112d12cc5e42a384be1c1a84e7c07, type: 3}
+  - id: dawn
+    texture: {fileID: 2800000, guid: 2d2f0e03e3b484727805a784e62cfc86, type: 3}
+  cardMaterial: {fileID: 2100000, guid: 0534df4d65aef426caec4f6000af9af3, type: 2}

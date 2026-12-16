@@ -27,6 +27,8 @@ namespace SoTheySay.Characters
 
         /// <summary>0 = standing tall, 1 = fully crouched. Set by whoever drives the character.</summary>
         [Range(0, 1)] public float crouch;
+        /// <summary>How much shorter a full crouch makes the character (0.4 = 40% shorter).</summary>
+        public float crouchDepth = 0.16f;
 
         Vector3 lastPos, visualPos, visualScale;
         Vector3 leftFootRest, rightFootRest;
@@ -69,7 +71,7 @@ namespace SoTheySay.Characters
             {
                 float stretch = 1f + Mathf.Cos(phase * 2f) * squash * 0.5f * moveAmount
                                 + idle + airAmount * 0.08f * Mathf.Sign(verticalSpeed)
-                                - crouchSmoothed * 0.16f;
+                                - crouchSmoothed * crouchDepth;
                 float widen = 1f / Mathf.Sqrt(Mathf.Max(0.5f, stretch));
                 visual.localScale = Vector3.Scale(visualScale, new Vector3(widen, stretch, widen));
                 visual.localPosition = visualPos + Vector3.up * bob;

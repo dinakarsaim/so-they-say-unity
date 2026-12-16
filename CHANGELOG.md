@@ -2,6 +2,45 @@
 
 Versions continue from the Godot prototype (0.1–0.6, in `dinakarsaim/so-they-say`).
 
+## 0.9.0 (2026-12-17): the core loop in blockout
+- **The slice scene** (`Scenes/Slice.unity`, built by `SliceBuilder`): the look-test square
+  plus Crump's manor (with a tower) behind its garden fence, Juno's tea stall, Wren's
+  shrine, Hollis's fields, and a noticeboard. All five villagers walk their routines.
+- **The day runs live** (`GossipDirector`): a 10-minute day in 4 blocks, hold T / Y to make
+  time fly, villagers meet and chat, and each spread rumour flies as Pip's doodle from
+  head to head. Villagers wear a stack of what they believe over their heads.
+- **Pip's actions**: one interact button. Pick up a found thing, whisper a lie (a menu of
+  doodles), or hold to pin a poster on the noticeboard. Six clues unlock lies (3 things to
+  find, 2 to watch, 1 to eavesdrop).
+- **Getting caught**: being seen pinning a poster, whispering about someone in their sight,
+  or contradicting yourself starts the rumour about Pip.
+- **Dawn**: the screen fades, the sim's dawn runs, and each lie that came true is shown off:
+  a ghost round the haunted manor, a raincloud over a cursed hat or house, a halo, hearts,
+  or Pip's doodle stamped on it. A villager who leaves walks out of the village.
+- **Pip's doodles** (`DoodlePainter`): 10 lies, 12 subjects, 19 HUD icons, all generated.
+- Placeholder HUD in IMGUI: clock, notebook, prompts, menu, toasts, dawn cards.
+- **Movement per METRICS** (approved): deep crouch (collider 0.70 m) that stays down under
+  low cover, sneak 1.4 m/s, Space climbs or vaults 0.5–1.1 m ledges, controller and
+  keyboard through `PipInput`. Fixed Pip never landing at very high frame rates
+  (`minMoveDistance` 0).
+- **Play-mode tests** (4): a full day at speed lands the haunted manor and transforms it;
+  whispering in Crump's sight gets Pip caught; the keyboard drives pick-up, whisper and
+  plant; sneak height and vaulting a hedge. With the 31 rules tests: 35 pass.
+
+## 0.8.0 (2026-12-17): gossip core
+- `SoTheySay.Gossip`: the village's mind in pure C# (no engine references), reworked from the
+  Godot rules to design v1.4:
+  - deterministic, with twists always the same per voice;
+  - evidence, Sceptics believing their eyes, contradictions caught, and the rumour about
+    Pip;
+  - dawn makes beliefs literally and permanently true, and Crump's reasons to stay are
+    checked.
+- `DayRunner` plays whole days headlessly from 4-block routines.
+- The slice village as data: Nana, Crump, Juno, Hollis and Wren, plus the comic lie
+  library (cursed hat, moustache wig, fairy gold, haunted or sinking manor, love).
+- Unity Test Framework added; 31 edit-mode tests (rules, strategy, a balance report).
+- `docs/METRICS.md` proposed: the measurements the world is built to.
+
 ## 0.7.2 (2026-12-16): design review
 - Player-appeal review of the design (`docs/REVIEW-2026-12-16.md`); all eight
   recommendations accepted. Design doc v1.4: lies come true literally, payoffs every
