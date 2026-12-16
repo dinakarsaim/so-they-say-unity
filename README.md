@@ -8,6 +8,10 @@ the reference for the design and the gossip rules).
 
 **Engine:** Unity 6.7 LTS (6000.7.0f1), Universal Render Pipeline.
 
+**Docs:** [where things stand](docs/STATUS.md) · [design](docs/DESIGN.md) ·
+[decisions](docs/DECISIONS.md) · [architecture](docs/ARCHITECTURE.md) ·
+[changelog](CHANGELOG.md). Working with Claude: [CLAUDE.md](CLAUDE.md).
+
 ## Status: look test
 
 One corner of the village square to settle the art style before anything else is built.

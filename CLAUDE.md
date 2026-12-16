@@ -1,0 +1,77 @@
+# CLAUDE.md: So They Say (Unity)
+
+A cosy, cheeky third-person mischief game. You play Pip, a 10-year-old who sneaks round a
+village, eavesdrops and whispers lies; whatever most of the village believes comes true
+at dawn. The goal is to drive out Mr Crump, the landlord who doubled the rent on Nana
+Pell's bakery.
+
+**Start every session by reading [docs/STATUS.md](docs/STATUS.md)**: where things stand and
+what to do next. Then read only what the task needs:
+
+| Doc | Read it for |
+|---|---|
+| [docs/STATUS.md](docs/STATUS.md) | Current state, the roadmap, the next step, open questions |
+| [docs/DESIGN.md](docs/DESIGN.md) | The game: story, pillars, verbs, core loop, systems, cast, look |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions already made and why. Don't reopen them without a reason |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code layout, conventions, how the generated scene works, the Godot porting map |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+
+## Keeping this handoff working
+Context runs out; these files are the memory. **Before ending a chunk of work** (and
+before context gets tight):
+1. Update **docs/STATUS.md**: what's done, what's in progress (with the exact next step),
+   anything half-finished or unverified.
+2. Add any new decision to **docs/DECISIONS.md** (date, decision, why).
+3. Add user-visible changes to **CHANGELOG.md**.
+4. Keep this file short; detail belongs in docs/.
+
+## The user and how to work with them
+- **Git only through the terminal** (`git` CLI). Never connect Claude or this machine to
+  GitHub through a connector, app or OAuth. `gh` is not installed. The token for pushing is
+  in the macOS keychain.
+- **Commit and push only when the user asks.** Commits end with the attribution line the
+  session gives. Repo-local `user.name` is "So They Say".
+- **Art budget is $0**: generated blockouts, free/CC0 assets, and the user's own Blender
+  work. No paid assets.
+- **Machine:** MacBook Air M1, 8 GB RAM, macOS 26. Keep scenes small and the editor lean.
+- The user isn't a Unity expert: explain choices in plain words and recommend one option.
+
+## Project facts
+- **Engine:** Unity **6.7 LTS (6000.7.0f1)**, URP, new Input System only.
+- **Repo:** https://github.com/dinakarsaim/so-they-say-unity (private, `main`), cloned at
+  `~/Documents/SoTheySay-Unity`. Git LFS covers images, models and audio (`.gitattributes`).
+- **Reference (Godot prototype, v0.6):** https://github.com/dinakarsaim/so-they-say, cloned
+  at `~/Documents/SoTheySay-history`. It holds the **tested gossip rules**
+  (`scripts/sim/`, about 1,600 lines of GDScript, 92 tests) to port to C#. Read it, don't
+  build on it. `~/Documents/SoTheySay` is an older unpacked copy of it; ignore it.
+- **Tools installed:** Unity Hub, Blender 5.3.1 (`/Applications/Blender.app`), Git LFS 3.7.
+  No .NET SDK; Unity compiles everything.
+
+## Commands
+The editor binary:
+`/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/MacOS/Unity`
+
+- **Build the look-test scene and render screenshots** (Unity must be closed: one editor per
+  project):
+  ```bash
+  /Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/MacOS/Unity -batchmode \
+    -projectPath ~/Documents/SoTheySay-Unity \
+    -executeMethod SoTheySay.EditorTools.LookTestBuilder.BuildAndCapture -logFile ~/Documents/SoTheySay-Unity/Logs/batch.log
+  ```
+  Takes 1–2 minutes. Screenshots land in `Captures/` (git-ignored). Then check `Logs/batch.log` for
+  `error CS`, `Exception` and `[LookTest]`, and **look at the PNGs** to judge changes.
+- **Screenshots only:** `-executeMethod SoTheySay.EditorTools.LookTestBuilder.CaptureOnly`.
+- **Tests:** none yet in Unity. Plan: Unity Test Framework edit-mode tests, run with
+  `-runTests -testPlatform EditMode -testResults <file>`. `com.unity.test-framework` is
+  only an indirect dependency so far; add it to `Packages/manifest.json` when tests arrive.
+
+## Gotchas found so far
+- The first `Camera.Render()` in batch mode can show scrambled material colours; render a
+  throwaway warm-up frame first (`LookTestShots` does).
+- SSAO is turned **off** in `Assets/Settings/PC_Renderer.asset`: its noise looked like grain
+  on the soft shapes. MSAA is 4× in `PC_RPAsset.asset`.
+- `Assets/SoTheySay/Generated/` is **deleted and rebuilt** by the builder. Never hand-edit it;
+  change the builder scripts instead.
+- Batch mode can't show Play mode. Interactive behaviour (controls, camera, Crump reacting)
+  is only verified when the user presses Play.
+- `StaticEditorFlags.OccluderStatic`/`OccludeeStatic` are obsolete in 6000.7; don't use them.
