@@ -1,0 +1,13 @@
+{
+    "name": "SoTheySay.StyleTest.Editor",
+    "rootNamespace": "SoTheySay.StyleTest.EditorTools",
+    "references": [
+        "SoTheySay.StyleTest",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

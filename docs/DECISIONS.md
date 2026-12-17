@@ -3,6 +3,26 @@
 Newest first. Each entry: what was decided, and why. Reopen one only with a new reason.
 
 ## 2026-12-17
+**Characters are drawn cards, not 3D figures.** Each character is a flat drawing that turns to
+face the camera, with a front, side (mirrored for the other side) and back view, three line-boil
+frames each, and crayon belief filling from the feet. Chosen by the user after comparing both in
+the style test from the game's own view, behind Pip (`13`–`16` stills).
+*Why:* the cards keep the "Pip drew this" charm and match the chosen board; facing reads clearly
+with three views plus the red-pen gaze. The 3D figures read as generic snowmen. *Cost:* every
+pose (walk, crouch, sneak, surprised) is drawn three times; add three-quarter views if the 45°
+angles look wrong.
+
+**Art direction: "Coloured in".** Pip draws the village in plain ink on ruled notebook paper;
+crayon colour is used only for talk, one colour per lie. A believer is coloured in from the
+feet up (how high = how sure); Pip is always yellow; pencil hatching is shade and cover; a
+grown-up's gaze is dashed red pen; night washes the page biro blue with a torchlight circle
+around Pip; at dawn the lie's crayon colours the change into the world and it stays coloured.
+Chosen from four art worlds (claude.ai Design canvas "So They Say: four art worlds") as "a mix
+of 1 and 2". *Why:* the painted storybook look (v0.11/v0.12, Blender characters) was rejected
+as generic Unity polish and reverted (kept in a git stash); the user wants a style of the
+game's own, grown from its hook (belief made visible). Proved in 3D first by the style test
+(`StyleTest/`), before any of it touches the slice.
+
 **The slice map from docs/MAP-SLICE.md, approved and built (v0.10).** A hub-and-spoke village,
 a private manor, a back-lane ring for Pip, timed meetings with sounds, three poster spots with
 quiet times, hiding spots by every meeting.

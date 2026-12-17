@@ -1,0 +1,8 @@
+{
+    "name": "SoTheySay.StyleTest",
+    "rootNamespace": "SoTheySay.StyleTest",
+    "references": [
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": false
+}

@@ -2,6 +2,18 @@
 
 Versions continue from the Godot prototype (0.1–0.6, in `dinakarsaim/so-they-say`).
 
+## Unreleased
+- **A style test of the new art direction, "Coloured in"** (`Assets/SoTheySay/StyleTest/`,
+  separate from the game): ink outlines and pen strokes on every hard edge with corner
+  overshoot, pencil hatching for shade, ruled-paper ground, drawn character cards with line
+  boil, crayon belief rising from the feet, a dashed red-pen gaze, a biro-blue night with a
+  torchlight circle, and a dawn where the manor is coloured in and the ghost inks in. Built by
+  an editor script; renders stills and a looping preview.
+- **Characters turn:** each drawn card has front, side and back drawings, picked by which way
+  the character faces. Crump now watches the lane, turns to stare at his manor at night, and
+  looks back just as Pip arrives. Press **V** in Play for the camera behind Pip; **C** swaps
+  in simple 3D figures, kept only to compare (drawn cards were chosen).
+
 ## 0.10.0 (2026-12-17): the slice map, designed (docs/MAP-SLICE.md)
 - **A new 68 × 56 m village** replaces the one 14 × 11 m square: a hub-and-spoke layout around
   the green (the well), Nana's bakery with Pip's back yard, the hedged tea garden with its

@@ -28,6 +28,20 @@ Keep this file current: it's how a new session knows where to start.
   spots, timed hints, the goal shown on the HUD, icon families, first-time captions and word
   labels. **41 tests pass** (33 edit-mode, 8 play-mode), including map checks against the design.
   Stills: `Captures/Slice/01_overview.png`, `11_plan.png` (top-down) and `09_from_home.png`.
+- **Built, waiting for the user's verdict: the "Coloured in" style test**
+  (`Assets/SoTheySay/StyleTest/StyleTest.unity`, kept apart from the game; not in Build
+  Settings). One corner (bakery, hedge, manor, Pip, Juno, Crump) on a 64 s loop: a whisper,
+  Juno coloured in, evening, night with the torch, dawn when the manor is coloured in and
+  the ghost inks in. Rebuild with *So They Say → Style test → Build and open*; stills with
+  *Render stills* into `Captures/StyleTest/` (`12_loop_preview.gif` is the whole loop).
+  Keys in Play: Space pause, 1–4 jump to day / evening / night / dawn, ←/→ turn, R restart,
+  **C** drawn cards / 3D figures, **V** camera behind Pip (the game's own view).
+- **Decided: characters are drawn cards** (DECISIONS 2026-12-17), with front, side and back
+  drawings picked by facing. The 3D figures stay in the style test (key C) only for comparison.
+  Known issue for the art pass: the ruled ground lines fan out like a sunburst when the camera
+  looks along them.
+  Known rough edges: the hedge hides most of Pip at the day spot; the tick cards are flat
+  from far side angles; the moon sits between the clouds by luck, not design.
 - **Not verified by a person:** nobody has *played* v0.10 yet. The tests prove the rules
   and the controls work; they can't judge feel, camera, pacing, readability or fun.
 
@@ -74,8 +88,10 @@ chestnut in the tea garden to overhear Crump's wig. Let time fly to dawn.
 4. **Content formats as data:** conversations, clues, lies and their transformations,
    routines, people's rules (now in C#: `SliceVillage.cs`, `SliceBuilder.cs`). Then the
    slice's content: Crump's scheme page, more evidence spots, the doodle notebook.
-5. **Slice art pass:** Blender Pip and Crump on the shared skeleton, transformations, real
-   UI. Then the **Steam page and trailer**. The user learns Blender in parallel.
+5. **Slice art pass** in "Coloured in" (DECISIONS 2026-12-17), once the user approves the
+   style test: notebook shaders on the slice, drawn character cards (front / side / back, every
+   pose drawn three times), crayon belief,
+   transformations coloured in at dawn, real UI. Then the **Steam page and trailer**. The user learns Blender in parallel.
 6. The rest of the game: 4–5 targets, Crump as the finale.
 
 ## Next step
@@ -85,7 +101,10 @@ chestnut in the tea garden to overhear Crump's wig. Let time fly to dawn.
 2. **Now: the user playtests v0.10.** Things to watch: is the goal clear from the bakery door?
    Do players find and use the back lanes? Does the tower pull them? Are any icons still
    misread (MAP-SLICE section 10, step 5)?
-3. Then the dawn skip, then roadmap step 4.
+3. **Also now: the user judges the style test** (`StyleTest.unity`): does ink hold up in 3D
+   and in motion, does crayon rise smoothly, is the night readable, does dawn feel like an
+   event? Fix what they find before the slice art pass.
+4. Then the dawn skip, then roadmap step 4.
 
 ## Open questions (for the user)
 See DESIGN.md section 13: how much Nana knows; the targets before Crump; eavesdropping
