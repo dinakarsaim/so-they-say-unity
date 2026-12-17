@@ -111,13 +111,12 @@ namespace SoTheySay.StyleTest.EditorTools
 
             var cast = new GameObject("Cast").transform;
             var cardCast = new GameObject("Cast (drawn cards)").transform;
-            var pip = Card("Pip", cardCast, new Vector3(-2.4f, 0, 2.2f), 1.75f, 520f / 560f, Frames("pip"), Tex("pip_mask"), PipYellow, true, true);
+            // The approved cast (Tools/CastArt/make_cards.py): sizes are the drawing canvases in
+            // drawing units times 0.0064 m, with the feet 6 units above the bottom edge.
+            var pip = CastCard("Pip", cardCast, "pip", new Vector3(-2.4f, 0, 2.2f), 222, 124, PipYellow);
             pip.fill = 1;
-            var juno = Card("Juno", cardCast, new Vector3(0.5f, 0, 1.2f), 2.0f, 400f / 640f, Frames("juno"), Tex("juno_mask"), Rose, true, true);
-            var crump = Card("Crump", cardCast, new Vector3(2.7f, 0, 1.5f), 2.7f, 480f / 800f, Frames("crump"), Tex("crump_mask"), Rose, true, true);
-            Turning(pip, "pip", Tex("pip_side_mask"), Tex("pip_back_mask"));
-            Turning(juno, "juno", Tex("juno_side_mask"), Tex("juno_mask"));
-            Turning(crump, "crump", Tex("crump_side_mask"), Tex("crump_mask"));
+            var juno = CastCard("Juno", cardCast, "juno", new Vector3(0.5f, 0, 1.2f), 268, 200, Rose);
+            var crump = CastCard("Crump", cardCast, "crump", new Vector3(2.7f, 0, 1.5f), 330, 164, Rose);
 
             var figureCast = new GameObject("Cast (3D figures)").transform;
             var (pipFig, pipBelief) = PipFigure(figureCast, pip.transform.position);
@@ -575,13 +574,20 @@ namespace SoTheySay.StyleTest.EditorTools
             return c;
         }
 
-        static void Turning(NotebookCard c, string name, Texture2D sideMask, Texture2D backMask)
+        const float CastUnit = 0.0064f;
+
+        /// <summary>A character card with front, side and back drawings and a crayon mask for each.</summary>
+        static NotebookCard CastCard(string name, Transform parent, string art, Vector3 pos, float unitsTall, float unitsWide, Color fill)
         {
+            float height = unitsTall * CastUnit;
+            var c = Card(name, parent, pos, height, unitsWide / unitsTall, Frames(art), Tex(art + "_mask"), fill, true, true);
+            c.quad.transform.localPosition -= Vector3.up * (6 * CastUnit);
             c.directional = true;
-            c.sideFrames = Frames(name + "_side");
-            c.backFrames = Frames(name + "_back");
-            c.sideMask = sideMask;
-            c.backMask = backMask;
+            c.sideFrames = Frames(art + "_side");
+            c.backFrames = Frames(art + "_back");
+            c.sideMask = Tex(art + "_side_mask");
+            c.backMask = Tex(art + "_back_mask");
+            return c;
         }
 
         // ------------------------------------------------------------------ the cast as simple 3D figures

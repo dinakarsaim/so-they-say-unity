@@ -38,12 +38,17 @@ Keep this file current: it's how a new session knows where to start.
   **C** drawn cards / 3D figures, **V** camera behind Pip (the game's own view).
 - **Decided: characters are drawn cards** (DECISIONS 2026-12-17), with front, side and back
   drawings picked by facing. The 3D figures stay in the style test (key C) only for comparison.
+- **Approved: the cast** (DECISIONS 2026-12-17; canvas board "The cast: who Pip draws"). Pip
+  redrawn around a pointed raincoat hood; one shape per villager. The style test now uses the
+  real Pip, Juno and Crump. The drawings are Python in `Tools/CastArt/`: `make_cards.py <dir>`
+  exports the cards and crayon masks, `page_art.py <dir>` the other flat art, `cast_board.py`
+  the canvas board (needs Chrome and Pillow). Nana, Wren and Hollis are drawn (front only).
   Known issue for the art pass: the ruled ground lines fan out like a sunburst when the camera
   looks along them.
   Known rough edges: the hedge hides most of Pip at the day spot; the tick cards are flat
   from far side angles; the moon sits between the clouds by luck, not design.
-- **Not verified by a person:** nobody has *played* v0.10 yet. The tests prove the rules
-  and the controls work; they can't judge feel, camera, pacing, readability or fun.
+- **Played by the user:** v0.10 "seems better" than v0.9 (the redesigned map). No detailed
+  notes yet on feel, pacing or readability.
 
 ## How to play the slice
 Open the project in Unity, open `Assets/SoTheySay/Scenes/Slice.unity`, press Play. Click
@@ -88,9 +93,9 @@ chestnut in the tea garden to overhear Crump's wig. Let time fly to dawn.
 4. **Content formats as data:** conversations, clues, lies and their transformations,
    routines, people's rules (now in C#: `SliceVillage.cs`, `SliceBuilder.cs`). Then the
    slice's content: Crump's scheme page, more evidence spots, the doodle notebook.
-5. **Slice art pass** in "Coloured in" (DECISIONS 2026-12-17), once the user approves the
-   style test: notebook shaders on the slice, drawn character cards (front / side / back, every
-   pose drawn three times), crayon belief,
+5. **Slice art pass** in "Coloured in" (DECISIONS 2026-12-17): notebook shaders on the
+   slice, the approved cast as drawn cards (front / side / back for every pose; about 100
+   drawings), crayon belief,
    transformations coloured in at dawn, real UI. Then the **Steam page and trailer**. The user learns Blender in parallel.
 6. The rest of the game: 4–5 targets, Crump as the finale.
 
@@ -98,12 +103,11 @@ chestnut in the tea garden to overhear Crump's wig. Let time fly to dawn.
 1. **Done (2026-12-17):** the user played v0.9 and found the board always watched, sneaking and
    the world undesigned, and the icons confusing. MAP-SLICE.md answered that; the user approved
    it ("Approve, build it"), and it's built (v0.10).
-2. **Now: the user playtests v0.10.** Things to watch: is the goal clear from the bakery door?
-   Do players find and use the back lanes? Does the tower pull them? Are any icons still
-   misread (MAP-SLICE section 10, step 5)?
-3. **Also now: the user judges the style test** (`StyleTest.unity`): does ink hold up in 3D
-   and in motion, does crayon rise smoothly, is the night readable, does dawn feel like an
-   event? Fix what they find before the slice art pass.
+2. **Done:** the user played v0.10 ("seems better"), liked the style test enough to pick
+   drawn cards, and approved the cast.
+3. **Now: the slice art pass** (roadmap step 5): the remaining poses and views for the cast,
+   then the notebook look on the real slice. A short hook clip of a lie coming true at dawn
+   follows, for the Steam page.
 4. Then the dawn skip, then roadmap step 4.
 
 ## Open questions (for the user)

@@ -9,6 +9,10 @@ Versions continue from the Godot prototype (0.1–0.6, in `dinakarsaim/so-they-s
   boil, crayon belief rising from the feet, a dashed red-pen gaze, a biro-blue night with a
   torchlight circle, and a dawn where the manor is coloured in and the ghost inks in. Built by
   an editor script; renders stills and a looping preview.
+- **The cast, redrawn and approved:** Pip in a yellow raincoat with a pointed hood, Juno the
+  teapot, Crump the puffed chest on matchstick legs (plus Nana, Wren and Hollis, front only).
+  The style test uses the new Pip, Juno and Crump, each from the front, side and back. The
+  drawings are code in `Tools/CastArt/`.
 - **Characters turn:** each drawn card has front, side and back drawings, picked by which way
   the character faces. Crump now watches the lane, turns to stare at his manor at night, and
   looks back just as Pip arrives. Press **V** in Play for the camera behind Pip; **C** swaps

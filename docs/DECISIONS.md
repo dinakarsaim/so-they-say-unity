@@ -3,6 +3,21 @@
 Newest first. Each entry: what was decided, and why. Reopen one only with a new reason.
 
 ## 2026-12-17
+**The cast, approved** (canvas board "The cast: who Pip draws"). One big shape per character,
+taken from their part in the gossip, with one feature you can see from behind:
+- **Pip:** a candle flame. A yellow raincoat whose hood comes to a soft point (it pokes up over
+  any cover, so a hidden Pip is still easy to find), black wellies, satchel, spiral notebook,
+  freckles, a plaster, a gap-toothed grin. Faces: grin, plotting, gasp, uh-oh.
+- **Nana:** a cottage loaf with a knotted headscarf. **Juno:** a teapot (hand on hip, cup held
+  out) with a beehive and a teaspoon. **Wren:** a question mark with a lantern on a hooked pole.
+  **Hollis:** a pitchfork, all boots, worried eyebrows. **Crump:** a puffed chest on matchstick
+  legs, top hat, monocle, handlebar moustache whose tips show from behind.
+- Dropped from the Godot design: Pip's red notebook and teal boots (red is the grown-ups' pen,
+  teal a lie's crayon).
+*Why:* the user said the style-test Pip "does not look good" and asked for something creative;
+distinct silhouettes are what a sneaking game needs. The drawings are code
+(`Tools/CastArt/`), so every pose and view is drawn the same way.
+
 **Characters are drawn cards, not 3D figures.** Each character is a flat drawing that turns to
 face the camera, with a front, side (mirrored for the other side) and back view, three line-boil
 frames each, and crayon belief filling from the feet. Chosen by the user after comparing both in

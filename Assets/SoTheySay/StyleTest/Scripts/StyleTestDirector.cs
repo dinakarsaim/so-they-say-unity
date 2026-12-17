@@ -147,8 +147,8 @@ namespace SoTheySay.StyleTest
             // Pip sneaks out under cover of night, and is back behind the hedge by dawn.
             if (pip != null) { pip.transform.position = pipPos; pip.fill = 1; }
 
-            Vector3 pipHead = pipPos + Vector3.up * 1.6f;
-            Vector3 junoHead = juno != null ? juno.transform.position + Vector3.up * 1.95f : Vector3.zero;
+            Vector3 pipHead = pipPos + Vector3.up * 1.0f;
+            Vector3 junoHead = juno != null ? juno.transform.position + Vector3.up * 1.8f : Vector3.zero;
 
             // Midday: the whisper hops from Pip's head to Juno's, and Juno colours in.
             float hop = S(2, 5, t);
@@ -190,7 +190,7 @@ namespace SoTheySay.StyleTest
             // A grown-up's look: dashed red pen, sweeping.
             if (gaze != null && crump != null)
             {
-                Vector3 eye = crumpPos + Vector3.up * 1.82f + Quaternion.Euler(0, crumpFacing, 0) * Vector3.forward * 0.3f;
+                Vector3 eye = crumpPos + Vector3.up * 1.4f + Quaternion.Euler(0, crumpFacing, 0) * Vector3.forward * 0.12f;
                 Vector3 at = posed ? eye + Quaternion.Euler(0, crumpFacing, 0) * new Vector3(0, -1.0f, 3.5f) : look;
                 gaze.SetPoints(new[] { eye, Vector3.Lerp(eye, at, 0.92f) });
             }
@@ -228,7 +228,7 @@ namespace SoTheySay.StyleTest
             gaze?.Apply();
 
             // The torch: about 1.65 m around Pip from afar, a little tighter up close.
-            Vector3 pipMid = pipPos + Vector3.up * 0.75f;
+            Vector3 pipMid = pipPos + Vector3.up * 0.65f;
             Vector3 vp = cam.WorldToViewportPoint(pipMid);
             float camDist = Vector3.Distance(cam.transform.position, pipMid);
             float worldR = Mathf.Lerp(1.15f, 1.65f, Mathf.InverseLerp(6f, 16f, camDist));
